@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El margen</title>
+<meta name="claude:search" content="El margen es una novela visual 2D en español sobre un muchacho que pierde en un casino una plata que no era suya y aprende a ser la casa. Se juega tocando para avanzar el diálogo, tomando decisiones y jugando minijuegos de ruleta, rifa, dados, cuotas, tragamonedas y gacha. Ilustraciones planas de noches de diciembre, novenas y salas de juego. Juego educativo de estadística y probabilidad, tipo visual novel.">
+<meta name="theme-color" content="#07050c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="El margen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Barlow+Condensed:wght@500;600;700&family=Caveat:wght@500;700&family=Tilt+Neon&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/juego.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="stage" aria-live="polite">
+    <div id="bgA" class="bg"></div>
+    <div id="bgB" class="bg"></div>
+    <div id="chars"></div>
+    <div id="cut"></div>
+    <div id="phone" hidden></div>
+    <div id="game" hidden></div>
+    <div id="box" hidden>
+      <div id="who"></div>
+      <div id="say"></div>
+      <div id="next" aria-hidden="true"></div>
+    </div>
+    <div id="choices" hidden></div>
+    <div id="card" hidden></div>
+    <div id="hud" hidden>
+      <button id="bLog" type="button" title="Historial"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 0 1 0-17M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">Historial</span></button>
+      <button id="bNap" type="button" title="Servilletas"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5h14v14H5zM5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">Servilletas</span></button>
+      <button id="bAuto" type="button" aria-pressed="false" title="Avance automático"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 6l7 6-7 6zM13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">Auto</span></button>
+      <button id="bMenu" type="button" title="Menú"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh">Menú</span></button>
+    </div>
+    <div id="capTag"></div>
+    <div id="toast" hidden></div>
+    <div id="panel" hidden></div>
+    <div id="fade"></div>
+    <div id="title">
+      <div id="tArt"></div>
+      <div id="tBox">
+        <h1>El margen</h1>
+        <p id="tSub">Una novela de diciembre</p>
+        <div id="tBtns">
+          <button id="tCont" type="button" hidden><i class="led" aria-hidden="true"></i>Continuar<small id="tContCap"></small></button>
+          <button id="tNew" type="button"><i class="led" aria-hidden="true"></i>Empezar</button>
+          <button id="tCaps" type="button">Capítulos</button>
+          <button id="tFeria" type="button">Modo Feria</button>
+          <button id="tNaps" type="button">Servilletas</button>
+          <button id="tGuion" type="button">Guion y voces</button>
+        </div>
+        <p id="tNote">Toca o haz clic para avanzar. En el celular, el juego se ve en horizontal y a pantalla completa.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="rotate" hidden>
+  <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><rect x="38" y="14" width="44" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="5"/><path d="M28 102 q32 20 64 0" fill="none" stroke="currentColor" stroke-width="5"/><path d="M92 102 l-10 -2 l4 -9" fill="none" stroke="currentColor" stroke-width="5"/></svg>
+  <p>Gira el celular para jugar en horizontal.</p>
+  <button id="rFull" type="button">Pantalla completa</button>
+  <p id="rIos" class="ios" hidden>En iPhone, para jugar a pantalla completa: toca Compartir y luego «Agregar a inicio».</p>
+</div>
+<script src="js/voces.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/neon.js"></script>
+<script src="js/imagenes.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/servilletas.js"></script>
+<script src="js/juegos1.js"></script>
+<script src="js/ruleta3d.js"></script>
+<script src="js/rifa.js"></script>
+<script src="js/dados3d.js"></script>
+<script src="js/juegos2.js"></script>
+<script src="js/maquina3d.js"></script>
+<script src="js/cuotas2.js"></script>
+<script src="js/banner2.js"></script>
+<script src="js/feria.js"></script>
+<script type="module" src="js/tres.js"></script>
+<script src="js/cap0.js"></script>
+<script src="js/cap1.js"></script>
+<script src="js/cap2.js"></script>
+<script src="js/cap3.js"></script>
+<script src="js/cap4.js"></script>
+<script src="js/cap5.js"></script>
+<script src="js/cap6.js"></script>
+<script src="js/cap7.js"></script>
+<script src="js/inicio.js"></script>
+<script src="js/ambiente.js"></script>
+</body>
+</html>

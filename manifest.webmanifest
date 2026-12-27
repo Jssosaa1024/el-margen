@@ -1,0 +1,16 @@
+{
+  "name": "El margen",
+  "short_name": "El margen",
+  "description": "Novela visual sobre apuestas y estadística.",
+  "lang": "es",
+  "start_url": ".",
+  "scope": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07050c",
+  "theme_color": "#07050c",
+  "icons": [
+    {"src": "img/icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
