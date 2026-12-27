@@ -6,7 +6,8 @@
 const {GAMES,G,fmt,wait}=EM;
 const RULETA2D=GAMES.ruleta;
 const ORDEN=EM.ORDEN,ROJOS=EM.ROJOS,R0=EM.R0,FICHAS=EM.FICHAS;
-const LIM=1000000,MIN=10000;
+const LIM=200000,MIN=10000;
+const arriba=g=>g<1000000?`${Math.round(g/1000)} arriba`:g<1500000?'un palo arriba':`${(Math.round(g/100000)/10).toString().replace('.',',')} palos arriba`;
 const colorDe=n=>n===0?'verde':ROJOS.has(n)?'rojo':'negro';
 const corto=v=>v>=1000000?(v/1000000).toString().replace('.',',')+' M':(v/1000)+' mil';
 const imgURL=p=>(window.__IMG&&window.__IMG[p])||p;
@@ -84,13 +85,13 @@ function texEtiqueta(t){const [cv,x]=lienzo(256,96);x.fillStyle='rgba(8,6,12,.82
 
 /* ---------- la escena ---------- */
 async function escena(THREE,host){
-  const W=1280,H=720;
+  const W=EM.SW||1280,H=EM.SH||720;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const ajusta=()=>{const st=document.getElementById('stage');const k=st?st.getBoundingClientRect().width/1280:1;renderer.setPixelRatio(Math.min(2,(devicePixelRatio||1)*Math.max(.5,k)));renderer.setSize(W,H,false)};
   ajusta();
-  const cv=renderer.domElement;cv.style.cssText='position:absolute;inset:0;width:1280px;height:720px;display:block;touch-action:none';
+  const cv=renderer.domElement;cv.style.cssText=`position:absolute;inset:0;width:${W}px;height:${H}px;display:block;touch-action:none`;
   host.appendChild(cv);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#06040a');scene.fog=new THREE.FogExp2('#06040a',.055);
   const cam=new THREE.PerspectiveCamera(36,W/H,.05,60);
@@ -221,37 +222,41 @@ GAMES.ruleta=function(el,args){
   if(!hayGL())return RULETA2D(el,args);
   return new Promise(async fin=>{
   const D=G.data;
-  D.sobre=D.sobre??1800000;D.giros=D.giros||0;D.racha=D.racha||0;D.noche=D.noche||[1800000];D.marcador=D.marcador||[];D.sis=D.sis||20000;D.ev=D.ev||{};
-  let apuestas={},ficha=20000,girando=false;
+  D.sobre=D.sobre??1800000;D.cambio=D.cambio||(G.flags.prudente?100000:200000);D.fichas=D.fichas??Math.min(D.cambio,D.sobre);D.vueltas=D.vueltas||0;D.giros=D.giros||0;D.racha=D.racha||0;D.noche=D.noche||[1800000];D.marcador=D.marcador||[];D.sis=D.sis||20000;D.ev=D.ev||{};
+  let apuestas={},ficha=20000,girando=false,ultima={};
   el.innerHTML=`<div class="gwrap r3">
-   <div id="r3Host" style="position:absolute;inset:0"></div>
-   <div class="ghead r3head"><div class="r3dato"><small>Sobre</small><b id="rSob"></b></div><div class="r3dato"><small>En la mesa</small><b id="rMesa"></b></div><span class="sp"></span>
+   <div id="r3Host" class="sangre"></div>
+   <div class="ghead r3head"><div class="r3dato"><small>Fichas</small><b id="rFic"></b></div><div class="r3dato"><small>En la mesa</small><b id="rMesa"></b></div><div class="r3dato r3sobre"><small>En el sobre</small><b id="rSob"></b></div><span class="sp"></span>
      <div class="r3tote" aria-label="Últimos números"><small>Últimos</small><div id="rMarc"></div></div></div>
    <div id="rRes" class="r3res" aria-live="polite"></div>
    <div id="rTip" class="r3tip">Toca una ficha y después una casilla del paño, o arrástrala.</div>
    <div class="gfoot r3foot"><div id="rChips" class="r3chips"></div><span class="sp"></span>
-     <button type="button" id="rSis"></button><button type="button" id="rQuita">Quitar</button><button type="button" id="rIr">Irme</button><button type="button" class="pri" id="rGo">Girar</button></div></div>`;
+     <button type="button" id="rCaja"></button><button type="button" id="rSis"></button><button type="button" id="rRep">Repetir</button><button type="button" id="rQuita">Quitar</button><button type="button" id="rIr">Irme</button><button type="button" id="rAuto" hidden>Seguir con el sistema</button><button type="button" class="pri" id="rGo">Girar</button></div></div>`;
   const $=s=>el.querySelector(s);
   let R;
   try{const THREE=await EM.tres();R=await escena(THREE,$('#r3Host'))}catch(e){console.error(e);el.innerHTML='';return RULETA2D(el,args).then(fin)}
-  $('#rChips').innerHTML=FICHAS.map(([v,c,t])=>`<button type="button" class="chip chip3" data-v="${v}" style="--c:${c};--t:${v===10000?'#1f4fa0':t}" aria-label="Ficha de ${corto(v)}"><span>${corto(v).replace(' mil','')}</span><i>${v>=1000000?'':'mil'}</i></button>`).join('');
+  $("#rChips").innerHTML=FICHAS.filter(f=>f[0]<=LIM).map(([v,c,t])=>`<button type="button" class="chip chip3" data-v="${v}" style="--c:${c};--t:${v===10000?'#1f4fa0':t}" aria-label="Ficha de ${corto(v)}"><span>${corto(v).replace(' mil','')}</span><i>${v>=1000000?'':'mil'}</i></button>`).join('');
   const chips=[...el.querySelectorAll('.chip')];
   const selChip=v=>{ficha=v;chips.forEach(c=>c.classList.toggle('sel',+c.dataset.v===v))};selChip(20000);
   const total=()=>Object.values(apuestas).reduce((a,b)=>a+b,0);
   function pinta(){
-    $('#rSob').textContent=fmt(D.sobre-total());$('#rMesa').textContent=fmt(total());
+    $('#rFic').textContent=fmt(D.fichas-total());$('#rMesa').textContent=fmt(total());$('#rSob').textContent=fmt(D.sobre-D.fichas);
+    const enSobre=D.sobre-D.fichas,lote=Math.min(D.cambio,enSobre);
+    $('#rCaja').textContent=lote>=MIN?`Ir a la caja (+${corto(lote)})`:'El sobre está vacío';$('#rCaja').disabled=girando||lote<MIN||D.forzado;
+    $('#rRep').disabled=girando||D.forzado||!Object.keys(ultima).length||total()>0;
+    $('#rAuto').hidden=D.giros<12||D.forzado;$('#rAuto').disabled=girando;
     $('#rMarc').innerHTML=D.marcador.slice(-10).reverse().map((n,i)=>`<span class="${colorDe(n)}${i===0?' ult':''}">${n}</span>`).join('');
-    const s=D.sis;const nope=s>LIM||s>D.sobre;
-    $('#rSis').textContent=nope?'Sistema: no alcanza':`Sistema: rojo ${corto(s)}`;$('#rSis').disabled=girando||nope||D.forzado;
+    const s=D.sis;const nope=s>LIM||s>D.fichas;
+    $('#rSis').textContent=s>LIM?'Sistema: pasa el máximo':s>D.fichas?'Sistema: faltan fichas':`Sistema: rojo ${corto(s)}`;$('#rSis').disabled=girando||nope||D.forzado;
     $('#rGo').disabled=girando||total()<MIN||D.forzado&&!apuestas.rojo&&total()<D.sobre;$('#rQuita').disabled=girando||!total()||D.forzado;
     $('#rIr').disabled=girando||D.irse||D.racha>0;$('#rIr').hidden=!!D.irse||D.racha>0;
     chips.forEach(c=>c.disabled=girando||D.forzado);
   }
   function pon(k,v){
     if(girando||D.forzado)return;
-    const disp=D.sobre-total();if(v>disp){v=disp}
-    if(v<=0){EM.toast('No queda más en el sobre.');return}
-    if((apuestas[k]||0)+v>LIM){EM.toast('Límite de mesa: un millón por casilla.');return}
+    const disp=D.fichas-total();if(v>disp){v=disp}
+    if(v<=0){EM.toast(D.sobre-D.fichas>=MIN?'Se acabaron las fichas. Puedes ir a la caja.':'No quedan fichas ni plata en el sobre.');return}
+    if((apuestas[k]||0)+v>LIM){v=LIM-(apuestas[k]||0);if(v<=0){EM.toast('Máximo de la mesa: doscientos mil por casilla.');return}}
     apuestas[k]=(apuestas[k]||0)+v;EM.sfx('ficha');$('#rRes').className='r3res';R.pila(k,apuestas[k]);$('#rTip').classList.add('oculto');pinta();
   }
   // tocar el paño
@@ -268,6 +273,9 @@ GAMES.ruleta=function(el,args){
       addEventListener('pointermove',mv);addEventListener('pointerup',up);
     });
   });
+  $('#rCaja').onclick=()=>{const lote=Math.min(D.cambio,D.sobre-D.fichas);if(lote<MIN||girando)return;D.fichas+=lote;D.vueltas++;EM.sfx('moneda');EM.toast(`Cambias ${fmt(lote)} más. Vas ${D.vueltas} ${D.vueltas===1?'vez':'veces'} a la caja.`);pinta()};
+  $('#rRep').onclick=()=>{for(const[k,v]of Object.entries(ultima))pon(k,v)};
+  $('#rAuto').onclick=()=>noche();
   $('#rQuita').onclick=()=>{Object.keys(apuestas).forEach(k=>R.quitaPila(k));apuestas={};EM.sfx('ficha');pinta()};
   $('#rSis').onclick=()=>{const s=D.sis;if(apuestas.rojo){R.quitaPila('rojo');delete apuestas.rojo}pon('rojo',s)};
   $('#rIr').onclick=async()=>{
@@ -288,9 +296,8 @@ GAMES.ruleta=function(el,args){
   }
   async function girar(){
     girando=true;R.marca(null);pinta();D.giros++;
-    const honey=!D.honeyFin&&D.giros<=9;
-    const quiere=honey?([3,6,7].includes(D.giros)?(D.giros===6?'cero':'pierde'):'gana'):'pierde';
-    const n=elige(quiere);
+    const n=Math.floor(Math.random()*37); /* ruleta honesta: 37 casillas, todas igual de probables */
+    ultima={...apuestas};
     const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
     $('#rRes').innerHTML='<span class="pal">No va más</span>';$('#rRes').className='r3res ver aviso';
     R.cerca(true);EM.sfx('bola');
@@ -298,7 +305,7 @@ GAMES.ruleta=function(el,args){
     await R.girar(n,rm);clearInterval(tk);
     await wait(rm?100:500);
     const T=total(),P=pago(n);
-    D.sobre=D.sobre-T+P;D.marcador.push(n);D.noche.push(D.sobre);
+    D.sobre=D.sobre-T+P;D.fichas=D.fichas-T+P;D.marcador.push(n);D.noche.push(D.sobre);
     const col=colorDe(n);
     $('#rRes').innerHTML=`<span class="num ${col}">${n}</span><span class="pal">${col}</span>`;$('#rRes').className='r3res ver '+col;
     const neto=P-T;EM.sfx(neto>0?'gana':'pierde');
@@ -308,26 +315,48 @@ GAMES.ruleta=function(el,args){
     Object.keys(apuestas).forEach(k=>R.barrer(k,gana(k,n)));
     EM.toast(neto>0?`Ganas ${fmt(neto)}`:neto<0?`Pierdes ${fmt(-neto)}`:'Quedas igual');
     if(apuestas.rojo){D.sis=ROJOS.has(n)?20000:apuestas.rojo*2}
-    if(!honey){if(neto<0)D.racha++;}
+    if(neto<0)D.racha++;else if(neto>0)D.racha=0;
     apuestas={};pinta();
     await wait(600);
     const ev=D.ev;
     if(neto>0&&!ev.g1){ev.g1=1;await R0.gana1()}
     else if(neto>0&&D.noche.length>2&&D.noche[D.noche.length-2]<D.noche[D.noche.length-3]&&!ev.rec){ev.rec=1;await R0.recupera()}
     if(n===0&&!ev.c0){ev.c0=1;await EM.say('crupier','Cero.','c0-r13');await R0.cero()}
-    if(D.sobre>=1900000&&!ev.tv){ev.tv=1;EM.hideBox();await EM.phone('Tavo',['< y qué??','< cuánto va','> cien arriba','< VE','< se lo dije','< a mí la suerte me quiere, lo que pasa es que es tímida','< a usted ni siquiera le da pena'],'wa')}
-    if(D.giros===9&&!D.honeyFin){D.honeyFin=1}
+    if(D.sobre>=1900000&&!ev.tv){ev.tv=1;EM.hideBox();await EM.phone('Tavo',['< y qué??','< cuánto va','> '+arriba(D.sobre-1800000),'< VE','< se lo dije','< a mí la suerte me quiere, lo que pasa es que es tímida','< a usted ni siquiera le da pena'],'wa')}
     if(D.racha===2&&!ev.r2){ev.r2=1;EM.hideBox();await EM.phone('Tavo',['< y???','< mande foto'],'wa');await R0.r2()}
     if(D.racha===4&&!ev.r4){ev.r4=1;await R0.r4()}
     if((D.sis>LIM)&&!ev.lim){ev.lim=1;await R0.limite();await R0.limite2()}
     else if(D.sis>D.sobre&&D.sobre>=MIN&&!ev.sp){ev.sp=1;await R0.sinPlata()}
     EM.hideBox();girando=false;
     if(D.sobre<MIN){return terminar()}
-    if(D.racha>=9&&!D.forzado){D.forzado=1;await R0.todo();EM.hideBox();apuestas={};let rest=D.sobre;const ks=['rojo','impar','bajo','d1','d2','d3'];for(const k of ks){if(rest<=0)break;const v=Math.min(rest,LIM);apuestas[k]=v;R.pila(k,v);rest-=v}pinta();await wait(900);return girar()}
-    if(D.forzado)return terminar();
+    if(D.fichas<MIN&&!ev.caja){ev.caja=1;EM.toast('Se acabaron las fichas. La caja está a diez pasos.',3200)}
+    if(D.racha>=9&&!D.forzado){D.forzado=1;await R0.todo();EM.hideBox();apuestas={};if(D.sobre>D.fichas){D.vueltas++;D.fichas=D.sobre}let rest=D.fichas;const ks=['rojo','impar','bajo','d1','d2','d3'];for(const k of ks){if(rest<=0)break;const v=Math.min(rest,LIM);apuestas[k]=v;R.pila(k,v);rest-=v}pinta();await wait(900);return girar()}
+    if(D.forzado){D.forzado=0;D.racha=0;D.sis=20000;if(D.sobre<MIN)return terminar()}
     EM.save();pinta();
   }
-  async function terminar(){EM.save();await wait(900);G.flags.prologo=1;R.fin();fin()}
+  /* La noche sigue sola con el sistema de Dani, con la misma ruleta honesta, hasta que no queda nada.
+     Dani no se va: es la historia. Lo que cambia según la suerte es cuánto dura la noche. */
+  async function noche(){
+    if(girando)return;girando=true;Object.keys(apuestas).forEach(k=>R.quitaPila(k));apuestas={};pinta();
+    $('#rTip').classList.remove('oculto');let k=0;
+    while(D.sobre>=MIN&&k<20000){
+      k++;D.giros++;
+      if(D.fichas<Math.min(D.sis,LIM)&&D.sobre>D.fichas){const l=Math.min(D.cambio,D.sobre-D.fichas);D.fichas+=l;D.vueltas++}
+      let ap={};
+      if(D.sis<=LIM&&D.sis<=D.fichas)ap.rojo=D.sis;
+      else{let r=D.sobre;if(D.sobre>D.fichas){D.fichas=D.sobre;D.vueltas++}for(const c of ['rojo','impar','bajo','d1','d2','d3']){if(r<=0)break;const v=Math.min(r,LIM);ap[c]=v;r-=v}}
+      const n=Math.floor(Math.random()*37);apuestas=ap;const T=total(),P=pago(n);apuestas={};
+      D.sobre+=P-T;D.fichas+=P-T;D.marcador.push(n);if(k%3===0)D.noche.push(D.sobre);
+      if(ap.rojo&&Object.keys(ap).length===1)D.sis=ROJOS.has(n)?20000:ap.rojo*2;else D.sis=20000;
+      if(k%4===0||D.sobre<MIN){$('#rTip').textContent=`La noche sigue. Giro ${D.giros}. En total: ${fmt(D.sobre)}.`;pinta();await wait(D.sobre>3000000?8:40)}
+    }
+    D.noche.push(D.sobre);D.sobre=Math.max(0,D.sobre);D.fichas=Math.max(0,D.fichas);pinta();await wait(900);return terminar();
+  }
+  async function terminar(){
+    const c=['ninguna','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte'];
+    G.data.txt=Object.assign(G.data.txt||{},{vueltas:D.vueltas<c.length?c[D.vueltas]:String(D.vueltas),giros:String(D.giros)});
+    G.flags.vueltas=D.vueltas;G.flags.giros=D.giros;
+    EM.save();await wait(900);G.flags.prologo=1;R.fin();fin()}
   $('#rGo').onclick=()=>{if(!girando&&total()>=MIN)girar()};
   pinta();
   if(D.forzado&&D.sobre<MIN)terminar();

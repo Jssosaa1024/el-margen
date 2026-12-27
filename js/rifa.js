@@ -101,7 +101,11 @@ GAMES.rifa=function(el,args){return new Promise(fin=>{
   const $=s=>el.querySelector(s);
   $('#fTal').innerHTML=Array.from({length:100},(_,i)=>`<div data-n="${i}"><b>${String(i).padStart(2,'0')}</b><i></i></div>`).join('');
   const cel=n=>el.querySelector(`#fTal [data-n="${n}"]`);
-  function vende(n,quien){vendidos[n]=quien;const c=cel(n);c.classList.add('vend');c.querySelector('i').textContent=quien.split(/[ ,]/)[0].slice(0,6);c.title=quien;pintaCifras()}
+  /* nombre que cabe en la casilla del talonario, sin cortar a nadie en «La» o «Don» */
+  function nombreCorto(q){q=q.replace(/\s*\(.*\)\s*$/,'').split(',')[0].trim();
+    const fijos={'La señora del perro':'Sra. perro','Mamá de Tavo':'Mamá Tavo','La del 4':'La del 4','Profe Nubia':'Profe N.'};if(fijos[q])return fijos[q];
+    const t=q.split(' ');if(['Don','Doña','Tía'].includes(t[0])&&t[1])return t[1].slice(0,8);return t[0].slice(0,8)}
+  function vende(n,quien){vendidos[n]=quien;const c=cel(n);c.classList.add('vend');c.querySelector('i').textContent=nombreCorto(quien);c.title=quien;pintaCifras()}
   function pintaCifras(){$('#fVen').textContent=nVend()+' de 100';$('#fRec').textContent=fmt(nVend()*precio);$('#fTalPr').textContent=fmt(precio)+' el número'}
   const sub=s=>{const p=justa?{t:'los aguinaldos',un:'los aguinaldos',el:'el premio'}:PREMIOS[premio];return s.replace(/\{precio\}/g,fmt(precio)).replace(/\{total\}/g,fmt(precio*100)).replace(/\{pv\}/g,fmt(pvAct())).replace(/\{un\}/g,p.un).replace(/\{el\}/g,p.el).replace(/\{Premio\}/g,p.un[0].toUpperCase()+p.un.slice(1)).replace(/\{premio\}/g,p.un)};
 
@@ -212,17 +216,27 @@ GAMES.rifa=function(el,args){return new Promise(fin=>{
   /* ===== 4. la lotería ===== */
   async function sorteo(){
     fase='sorteo';$('#fGo').disabled=true;$('#fDia').textContent=justa?'':'Sábado 19, 11 p. m.';
-    const g=Math.floor(Math.random()*100);
+    let g=Math.floor(Math.random()*100);
     $('#fIzq').innerHTML=`<div class="rfLot"><div class="rfLotTit">${justa?'Sorteo':'Lotería del sábado'}</div><div class="rfLotNum">${justa?'':'<span>·</span><span>·</span>'}<span class="rd">0</span><span class="rd">0</span></div><div class="rfLotPie">${justa?'Las dos últimas cifras del número sacado de la bolsa':'Últimas dos cifras'}</div></div>`;
     const rd=[...el.querySelectorAll('.rd')];
     for(let d=0;d<2;d++){const fin2=d===0?Math.floor(g/10):g%10;for(let i=0;i<18+d*10;i++){rd[d].textContent=(i+fin2+3)%10;EM.sfx('tic');await wait(45+i*6)}rd[d].textContent=fin2;rd[d].classList.add('ok');await wait(500)}
+    let redo=false;
+    if(justa&&!(g in vendidos)&&nVend()>0){/* rifa justa: si sale un número sin dueño, se saca otra vez entre los vendidos */
+      cel(g).classList.add('vacio');$('#fQuien').innerHTML=`Sale el <b>${String(g).padStart(2,'0')}</b>, que no se vendió. Como quedamos, se saca otra vez entre los números vendidos.`;await wait(1800);
+      const vs=Object.keys(vendidos).map(Number);g=vs[Math.floor(Math.random()*vs.length)];redo=true;
+      rd[0].textContent=Math.floor(g/10);rd[1].textContent=g%10;EM.sfx('tic')}
     const c=cel(g);c.classList.add('gana');EM.sfx('moneda');
     const vendido=g in vendidos;
     const rec=nVend()*precio,pv=pvAct(),neto=rec-pv;
     D.rifa={vendidos:nVend(),precio,premio:justa?premio:PREMIOS[premio].k,pv,ganador:g,vendido,rec,neto,trato:{...trato},persona:D.rifaPersona};
     if(justa){D.justa=D.rifa;const justo=D.todos&&D.cuentas&&Math.abs(rec-pv)<=rec*.1;D.justa.justo=justo}
     else{G.flags.rifaVendido=vendido?1:0;const sinv=100-nVend();if(sinv>=20&&precio>=30000)G.vars.margen++;if(precio>=40000)G.vars.margen++;if(trato.prisa>=2)G.vars.margen++}
-    $('#fQuien').innerHTML=`${justa?'Sale':'La lotería termina en'} <b>${String(g).padStart(2,'0')}</b>. ${vendido?`Ese número lo tiene ${esc(vendidos[g])}.`:'Ese número no lo compró nadie.'} Quedan ${fmt(neto)} después del premio.`;
+    const el2=!justa&&PREMIOS[premio]?PREMIOS[premio].el:'el premio';
+    const cifra=`<b>${String(g).padStart(2,'0')}</b>`;
+    let txt;
+    if(vendido)txt=`${justa?(redo?'En la segunda sacada sale el':'Sale el'):'La lotería termina en'} ${cifra}. Lo tiene ${esc(vendidos[g].replace(/\s*\(.*\)$/,''))}. Se lleva ${el2}. Recogí ${fmt(rec)} y ${el2} costó ${fmt(pv)}: ${neto>=0?`quedan ${fmt(neto)} limpios`:`faltan ${fmt(-neto)} para cubrirlo`}.`;
+    else txt=`${justa?'Sale el':'La lotería termina en'} ${cifra}, y ese número nadie lo compró. Nadie se lleva ${el2}: se queda con mi padrino, como él dijo. Recogí ${fmt(rec)}, y ${el2} vuelve a su cuarto para la próxima rifa.`;
+    $('#fQuien').innerHTML=txt;$('#fQuien').classList.add('rfFin');
     await wait(700);
     $('#fGo').disabled=false;$('#fGo').textContent='Seguir';$('#fGo').onclick=()=>{if(bg0.bg)EM.setBg(bg0.bg,bg0.arg);fin()};
   }

@@ -45,6 +45,8 @@ $('#tGuion').onclick=()=>{
    <div class="row"><button type="button" id="gDl">Copiar CSV</button><span id="gOk" class="small"></span></div><textarea readonly>${esc(csv)}</textarea>`);
   p.querySelector('#gDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='el-margen-guion.csv';document.body.appendChild(a);a.click();a.remove()};
 };
+/* «Guion y voces» es una pantalla de trabajo: solo aparece con #guion en la dirección. */
+$('#tGuion').hidden=!/guion/.test(location.hash);
 /* Rutas de prueba: #cap0 … #cap7, #feria */
 pintaTitulo();
 const h=location.hash.match(/^#cap(\d)$/);

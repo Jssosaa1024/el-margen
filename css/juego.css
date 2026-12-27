@@ -540,3 +540,136 @@ input[type=range]{accent-color:var(--rosa)}
 #panel .musica{font:500 21px "Barlow Condensed",sans-serif;color:#b9b1cf}
 html{touch-action:manipulation}
 #rotate .ios{font:500 20px/1.35 "Barlow Condensed",sans-serif;color:#ffd6a0;max-width:300px}
+
+/* ===== escenario sin franjas: el ancho (o alto) lógico sigue a la ventana ===== */
+#stage{width:var(--sw,1280px);height:var(--sh,720px)}
+#game::before{content:"";position:absolute;inset:0;background:rgba(6,4,11,.62)}
+.gwrap{inset:auto;left:calc(50% - 640px);top:calc(50% - 360px);width:1280px;height:720px}
+.sangre{position:absolute;left:calc(640px - var(--sw,1280px)/2);top:calc(360px - var(--sh,720px)/2);width:var(--sw,1280px);height:var(--sh,720px)}
+.ghead,.gfoot{position:relative;isolation:isolate}
+.ghead::before,.gfoot::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(640px - var(--sw,1280px)/2);width:var(--sw,1280px);background:inherit;border:inherit;border-left:0;border-right:0;box-shadow:inherit;pointer-events:none}
+.r3 .ghead.r3head{position:absolute}
+.r3 .ghead.r3head::before{top:0;bottom:0}
+#box{left:max(90px,calc(50% - 560px));right:max(90px,calc(50% - 560px))}
+#hud{gap:8px;right:22px;top:18px}
+#hud button{width:48px;height:48px}
+#hud button svg{width:22px;height:22px}
+
+/* ===================================================================
+   Boletas: un solo sistema de controles. Cada botón es una boleta de
+   rifa con muescas a los lados; las decisiones llevan talón numerado
+   con perforación, y al escoger el talón se arranca.
+   =================================================================== */
+button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)){
+  --b:rgba(180,170,210,.42);--f:#0c0913;--fg:#ddd6ea;--n:9px;
+  position:relative;isolation:isolate;overflow:visible;border:0;border-radius:9px;background:var(--b);color:var(--fg);
+  box-shadow:none;text-shadow:none;padding:12px 34px;animation:none;
+  -webkit-mask:radial-gradient(circle var(--n) at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
+          mask:radial-gradient(circle var(--n) at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
+  transition:background .15s,color .15s,transform .1s,filter .15s}
+button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button))::before{
+  content:"";position:absolute;inset:2px;z-index:-1;border-radius:7px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),var(--f);
+  -webkit-mask:radial-gradient(circle calc(var(--n) + 2px) at -2px 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle calc(var(--n) + 2px) at calc(100% + 2px) 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
+          mask:radial-gradient(circle calc(var(--n) + 2px) at -2px 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle calc(var(--n) + 2px) at calc(100% + 2px) 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat}
+button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button))::after{
+  content:"";display:block;position:absolute;inset:6px calc(var(--n) + 6px);border:1px dashed rgba(255,255,255,.09);border-radius:4px;transform:none;background:none;pointer-events:none;transition:none}
+button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover,
+button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):focus-visible,
+button.pri:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)){
+  --b:#ffc478;--f:radial-gradient(130% 160% at 50% 130%,rgba(255,150,50,.42),rgba(255,150,50,0) 62%),#170d0a;--fg:#fff1d6;
+  background:var(--b);color:var(--fg);border:0;box-shadow:none;transform:none;animation:none;text-shadow:0 0 6px rgba(255,200,130,.9),0 0 16px rgba(255,150,60,.6)}
+button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover{filter:brightness(1.08)}
+button.pri:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover{--b:#ffe3b4;filter:brightness(1.12)}
+button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):active{transform:translateY(1px) scale(.985)}
+button[aria-pressed=true]:not(:where(.chip,#hud button)),button.sel:not(:where(.chip,.rfPremio,.ddSumas button)){
+  --b:#ff5cb8;--f:radial-gradient(130% 160% at 50% 130%,rgba(255,60,170,.4),rgba(255,60,170,0) 62%),#170a12;--fg:#ffe3f3;text-shadow:0 0 8px rgba(255,92,184,.9)}
+button[disabled]:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)){opacity:.4;border:0}
+button[disabled]:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button))::after{border-style:dotted}
+button.grande{font:400 32px/1.1 "Tilt Neon",sans-serif;padding:16px 40px;--n:12px}
+
+/* decisiones: boleta con talón numerado y perforación */
+#choices{gap:18px}
+#choices button{--t:96px;--n:11px;display:flex;align-items:stretch;gap:0;padding:0;min-width:640px;max-width:920px;min-height:86px;text-align:left;
+  font:400 29px/1.3 "Newsreader",serif;border:0;border-radius:10px;transform:none;animation:prendeOp .5s linear both;
+  -webkit-mask:radial-gradient(circle var(--n) at var(--t) 0,#0000 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle var(--n) at var(--t) 100%,#0000 96%,#000) 0 100%/100% 51% no-repeat;
+          mask:radial-gradient(circle var(--n) at var(--t) 0,#0000 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle var(--n) at var(--t) 100%,#0000 96%,#000) 0 100%/100% 51% no-repeat}
+#choices button::before{content:"";position:absolute;inset:2px;width:auto;height:auto;margin:0;border:0;border-radius:8px;clip-path:none;display:block;box-shadow:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 45%),var(--f);
+  -webkit-mask:radial-gradient(circle calc(var(--n) + 2px) at calc(var(--t) - 2px) -2px,#0000 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle calc(var(--n) + 2px) at calc(var(--t) - 2px) calc(100% + 2px),#0000 96%,#000) 0 100%/100% 51% no-repeat;
+          mask:radial-gradient(circle calc(var(--n) + 2px) at calc(var(--t) - 2px) -2px,#0000 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle calc(var(--n) + 2px) at calc(var(--t) - 2px) calc(100% + 2px),#0000 96%,#000) 0 100%/100% 51% no-repeat}
+#choices button::after{inset:8px 10px 8px calc(var(--t) + 10px)}
+#choices .talon{flex:none;width:var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-right:2px dashed rgba(180,170,210,.38);
+  font:400 38px/1 "Tilt Neon",sans-serif;color:#b9b1cf;transition:transform .35s ease-in,opacity .35s}
+#choices .talon small{font:600 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#8f86a8;margin-bottom:4px}
+#choices .tx{display:flex;align-items:center;padding:18px 34px 18px 26px}
+#choices button:not([disabled]):hover,#choices button:focus-visible,#choices button.elegida{
+  --b:#ffc478;--f:radial-gradient(140% 180% at 30% 140%,rgba(255,150,50,.36),rgba(255,150,50,0) 60%),#160c0a;--fg:#fff4e2;
+  background:var(--b);color:var(--fg);border:0;box-shadow:none;transform:none;text-shadow:0 0 10px rgba(255,180,90,.35);animation:none}
+#choices button:not([disabled]):hover .talon,#choices button:focus-visible .talon,#choices button.elegida .talon{color:#fff1d6;border-right-color:rgba(255,196,120,.7);text-shadow:0 0 8px #ffc478,0 0 20px rgba(255,150,60,.7)}
+#choices button:not([disabled]):hover .talon small,#choices button.elegida .talon small{color:#ffd6a0}
+#choices button.elegida .talon{transform:translate(-14px,22px) rotate(-14deg);opacity:0}
+#choices.cerrando button:not(.elegida){opacity:.12;transition:opacity .2s;animation:none}
+
+/* HUD: fichas de casino con canto rayado */
+#hud button{border:0;background:repeating-conic-gradient(rgba(92,233,255,.75) 0 12deg,rgba(7,5,12,.9) 12deg 30deg);padding:0;box-shadow:0 0 12px rgba(92,233,255,.35)}
+#hud button::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#0a0711;box-shadow:inset 0 0 0 1px rgba(92,233,255,.5),inset 0 0 10px rgba(92,233,255,.25)}
+#hud button svg{position:relative}
+#hud #bMenu{background:repeating-conic-gradient(rgba(255,92,184,.85) 0 12deg,rgba(7,5,12,.9) 12deg 30deg);box-shadow:0 0 12px rgba(255,92,184,.45)}
+#hud #bMenu::before{box-shadow:inset 0 0 0 1px rgba(255,92,184,.6),inset 0 0 10px rgba(255,92,184,.3)}
+#hud button[aria-pressed=true]{background:repeating-conic-gradient(#ff5cb8 0 12deg,#2a0a1e 12deg 30deg)}
+#hud button:not([disabled]):hover,#hud button:focus-visible{background:repeating-conic-gradient(#ffc478 0 12deg,rgba(7,5,12,.9) 12deg 30deg);box-shadow:0 0 14px rgba(255,180,90,.5);transform:rotate(15deg)}
+#hud button{transition:transform .25s,background .2s}
+
+/* portada */
+#tBtns #tCont,#tBtns #tNew{--n:12px;padding:12px 30px;font:400 36px/1.1 "Tilt Neon",sans-serif;background:var(--b);box-shadow:none;border:0}
+#tBtns #tNew,#tBtns #tCont:not([hidden]){--b:#ffc478;--f:radial-gradient(130% 160% at 50% 130%,rgba(255,150,50,.42),rgba(255,150,50,0) 62%),#170d0a;--fg:#fff1d6;color:var(--fg);text-shadow:0 0 6px #fff,0 0 16px #ffb35c}
+#tBtns #tCont:not([hidden])~#tNew{--b:rgba(180,170,210,.42);--f:#0c0913;--fg:#ddd6ea;color:var(--fg);text-shadow:none;box-shadow:none}
+#tBtns #tCont:not([hidden])~#tNew:hover{--b:#ffc478;--f:radial-gradient(130% 160% at 50% 130%,rgba(255,150,50,.42),rgba(255,150,50,0) 62%),#170d0a;--fg:#fff1d6;color:var(--fg)}
+#tBtns #tCaps,#tBtns #tFeria,#tBtns #tNaps{--b:rgba(92,233,255,.6);--f:#08101a;--fg:#c6f6ff;--n:8px;background:var(--b);border:0;box-shadow:none;padding:10px 0;font:400 22px/1 "Tilt Neon",sans-serif;color:var(--fg)}
+#tBtns #tCaps:hover,#tBtns #tFeria:hover,#tBtns #tNaps:hover,#tBtns #tCaps:focus-visible,#tBtns #tFeria:focus-visible,#tBtns #tNaps:focus-visible{--b:#5ce9ff;--f:radial-gradient(130% 160% at 50% 130%,rgba(92,233,255,.35),rgba(92,233,255,0) 62%),#06121a;--fg:#fff;color:#fff;text-shadow:0 0 8px #5ce9ff;box-shadow:none}
+
+/* menú */
+#panel .x{--b:rgba(255,92,184,.7);--f:#140a12;--fg:#ffd6ee;padding:10px 28px;font:400 22px "Tilt Neon",sans-serif;box-shadow:none;border:0}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1080px;margin-top:8px}
+.mCol{display:flex;flex-direction:column;gap:14px}
+.mDonde{padding:18px 22px;border-radius:14px;background:rgba(255,196,120,.06);border:1px solid rgba(255,196,120,.25);display:flex;flex-direction:column;gap:4px}
+.mDonde small{font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8f86a8}
+.mDonde b{font:400 30px/1.15 "Tilt Neon",sans-serif;color:#ffd6a0;text-shadow:0 0 10px rgba(255,170,80,.5)}
+.mDonde span{font:italic 19px "Newsreader",serif;color:#b9b1cf}
+.mPar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mAjustes{padding:22px 26px;border-radius:18px;background:rgba(92,233,255,.04);border:1px solid rgba(92,233,255,.22)}
+.mLbl{font:400 26px "Tilt Neon",sans-serif;color:#c6f6ff;text-shadow:0 0 10px rgba(92,233,255,.6);margin-bottom:4px}
+.sw{display:flex;align-items:center;gap:16px;cursor:pointer;padding:8px 0;border-bottom:1px solid rgba(180,170,210,.12)}
+.sw span{flex:1;display:flex;flex-direction:column}
+.sw b{font:600 25px "Barlow Condensed",sans-serif;color:#ece6f6}
+.sw small{font:italic 17px "Newsreader",serif;color:#8f86a8}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{flex:none;position:relative;width:66px;height:34px;border-radius:20px;border:2px solid rgba(180,170,210,.45);background:#0a0711;transition:.2s}
+.sw i::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#6f6888;transition:.2s}
+.sw input:checked+i{border-color:#ff5cb8;box-shadow:0 0 10px rgba(255,92,184,.6),inset 0 0 8px rgba(255,92,184,.35)}
+.sw input:checked+i::after{left:36px;background:#ffe3f3;box-shadow:0 0 10px #ff5cb8}
+.sw input:focus-visible+i{outline:3px solid #ffc478;outline-offset:3px}
+.mAjustes .musica{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:6px 0 4px;font:600 25px "Barlow Condensed",sans-serif;color:#ece6f6}
+.mAjustes .musica input{flex:1;min-width:160px}
+.mAjustes .musica button{font-size:19px;padding:8px 22px}
+/* resultado de la rifa: su propio recuadro, encima de la línea del pie */
+#fQuien.rfFin{position:relative;z-index:2;margin:10px 0 0;padding:14px 20px;border-radius:12px;background:rgba(10,7,14,.92);border:1px solid rgba(255,196,120,.35);box-shadow:0 10px 30px -10px #000;font:italic 22px/1.4 "Newsreader",serif;color:#f1ecf6;max-width:760px}
+#fQuien.rfFin b{font:400 26px "Tilt Neon",sans-serif;color:#ffd6a0;font-style:normal}
+.vacio{outline:2px dashed rgba(180,170,210,.6)}
+#panel:has(.menu){display:flex;flex-direction:column;justify-content:center;align-items:center}
+#panel:has(.menu) h3{font-size:68px;align-self:center;margin-bottom:30px}
+.menu{width:1120px;max-width:100%;gap:48px}
+.mCol{gap:16px}
+.menu button{font-size:29px;padding:18px 34px}
+.menu button.grande{font-size:38px;padding:22px 40px}
+.mDonde{padding:22px 26px}.mDonde b{font-size:38px}
+.mAjustes{padding:28px 30px;gap:12px}
+.mAjustes .musica{font:600 27px "Barlow Condensed",sans-serif}
+.mAjustes .musica button{font-size:21px;padding:10px 24px}
+.sw b{font-size:28px}
+#choices button{--b:rgba(200,190,230,.62)}
+.r3foot{flex-wrap:nowrap;gap:8px}
+.r3foot button:not(.chip){font-size:21px;padding:10px 20px;min-height:50px;white-space:nowrap}
+.r3foot .r3chips{gap:8px}
+.r3sobre b{color:#cfc7e2;text-shadow:none;font-size:32px}

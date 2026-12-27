@@ -14,7 +14,7 @@ const R0={
   cero:L('c0-r03','n','Verde. En el video no había verde.'),
   r2:L('c0-r04','n','El crupier dice «hagan sus apuestas» con la misma voz de la primera vez.'),
   r4:L('c0-r05','n','Saco el sobre para contar. No necesito contar.'),
-  limite:L('c0-r06','crupier','Máximo un millón por apuesta, joven.'),
+  limite:L('c0-r06','crupier','Máximo doscientos mil por casilla, joven.'),
   limite2:L('c0-r07','n','El video no decía qué hacer aquí.'),
   sinPlata:L('c0-r11','n','El sistema dice que doble. El sobre dice otra cosa.'),
   todo:L('c0-r08','n','Pongo lo que queda en el rojo. Todo junto, para no tener que contarlo.'),
@@ -23,7 +23,7 @@ const R0={
   irmeBien:L('c0-r12','n','Me guardo el celular. Me siento otra vez.')
 };
 EM.R0=R0;
-const LIM=1000000,MIN=10000;
+const LIM=200000,MIN=10000;
 const FICHAS=[[10000,'#e9e9e9','#333'],[20000,'#c0303a','#fff'],[50000,'#1f7a4f','#fff'],[100000,'#1a1a1a','#fff'],[500000,'#6a3aa0','#fff']];
 EM.FICHAS=FICHAS;
 const corto=v=>v>=1000000?(v/1000000).toString().replace('.',',')+' M':(v/1000)+' mil';
@@ -83,7 +83,7 @@ GAMES.ruleta=function(el){return new Promise(async fin=>{
     if(girando||D.forzado)return;
     const disp=D.sobre-total();if(v>disp){v=disp}
     if(v<=0){EM.toast('No queda más en el sobre.');return}
-    if((apuestas[k]||0)+v>LIM){EM.toast('Límite de mesa: un millón por casilla.');return}
+    if((apuestas[k]||0)+v>LIM){EM.toast('Máximo de la mesa: doscientos mil por casilla.');return}
     apuestas[k]=(apuestas[k]||0)+v;EM.sfx('ficha');pinta();
   }
   el.querySelectorAll('.rc').forEach(c=>c.addEventListener('click',()=>pon(c.dataset.k,ficha)));
@@ -147,7 +147,7 @@ GAMES.ruleta=function(el){return new Promise(async fin=>{
     if(neto>0&&!ev.g1){ev.g1=1;await R0.gana1()}
     else if(neto>0&&D.noche.length>2&&D.noche[D.noche.length-2]<D.noche[D.noche.length-3]&&!ev.rec){ev.rec=1;await R0.recupera()}
     if(n===0&&!ev.c0){ev.c0=1;await EM.say('crupier','Cero.','c0-r13');await R0.cero()}
-    if(D.sobre>=1900000&&!ev.tv){ev.tv=1;EM.hideBox();await EM.phone('Tavo',['< y qué??','< cuánto va','> cien arriba','< VE','< se lo dije','< a mí la suerte me quiere, lo que pasa es que es tímida','< a usted ni siquiera le da pena'],'wa')}
+    if(D.sobre>=1900000&&!ev.tv){ev.tv=1;EM.hideBox();await EM.phone('Tavo',['< y qué??','< cuánto va','> '+(D.sobre-1800000<1000000?Math.round((D.sobre-1800000)/1000)+' arriba':'más de un palo arriba'),'< VE','< se lo dije','< a mí la suerte me quiere, lo que pasa es que es tímida','< a usted ni siquiera le da pena'],'wa')}
     if(D.giros===9&&!D.honeyFin){D.honeyFin=1}
     if(D.racha===2&&!ev.r2){ev.r2=1;EM.hideBox();await EM.phone('Tavo',['< y???','< mande foto'],'wa');await R0.r2()}
     if(D.racha===4&&!ev.r4){ev.r4=1;await R0.r4()}

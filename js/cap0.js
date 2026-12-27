@@ -12,7 +12,11 @@ n: El video dura cuatro minutos. Tavo me lo mandó once veces.
 < parce
 < ya está allá??
 < acuérdese: rojo
-< si pierde dobla. si gana vuelve a empezar
+< el sistema de doblar, el del video
+< le mete 20 al rojo. si pierde, dobla: 40
+< si vuelve a perder, 80. y así
+< cuando por fin sale rojo recupera todo y queda 20 arriba
+< y vuelve a empezar con 20
 < el man del video lleva tres meses viviendo de eso
 > ya voy entrando
 < a mí la suerte me quiere, lo que pasa es que es tímida
@@ -58,7 +62,7 @@ n: Un señor de bigote los copia en un papelito. Lleva tres hojas por los dos la
 cliente: Ya le toca al negro. Mírelo. Le toca.
 n: Me siento a su lado. A mí no me hace falta papelito.
 @show crupier:c:n
-crupier: Buenas noches. Mínimo diez mil, máximo un millón por casilla.
+crupier: Buenas noches. Mínimo diez mil, máximo doscientos mil por casilla.
 n: Saco el celular. Tengo el sistema anotado, para que no se me olvide en la emoción.
 @notas Sistema
 | 1. Rojo, 20.000.
@@ -72,11 +76,11 @@ crupier: Hagan sus apuestas.
 @show crupier:c:n
 crupier: No va más.
 n: El crupier recoge el paño con el palo. Las fichas no hacen ruido al irse.
-@if prudente -> vuelta0
-n: La cajera ya tiene listo el fajo cuando llego. No pregunta cuánto.
+@if vueltas>=2 -> vuelta0
+n: Volví a la caja una vez. La cajera tenía el fajo listo antes de que yo llegara.
 @goto sobre0
 # vuelta0
-n: Volví a la caja cuatro veces. La última, la cajera ya no me preguntó cuánto.
+n: Volví a la caja {vueltas} veces. La última, la cajera ya no me preguntó cuánto.
 # sobre0
 n: Saco el sobre. Lo abro. Lo vuelvo a cerrar.
 cliente: Le dije. Le tocaba al negro.
@@ -110,7 +114,7 @@ n: El bus de las once va casi vacío.
 @wa Vale
 < mi mamá pregunta q a qué horas llega
 < y q si se acordó de pasar por la plata de doña Nubia
-< y yo pregunto si me presta 20 pa un pase de estrellas jajaja
+< y yo pregunto si me presta 20 pa recargar el juego jajaja
 < es broma
 < no es broma
 @/wa
@@ -122,7 +126,7 @@ n: El bus de las once va casi vacío.
 @wa Vale
 > ya voy. todo bien
 < 👍
-< y lo de las estrellas?
+< y lo de la recarga?
 @/wa
 n: No contesto eso.
 @goto tavo0

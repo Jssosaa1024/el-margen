@@ -72,7 +72,7 @@ const MOTO=(x,y,s)=>{/* silueta a contraluz, como los personajes */
   <path d="M-10 30 L-24 58" stroke="#0a080d" stroke-width="4"/>
 </g>`};
 const ENCIMA={
-  calle:()=>aviso(800,101,'CASINO LUCERO',56,'#ff4f9a','titila',372,-1.1),
+  calle:()=>aviso(799,100,'CASINO LUCERO',54,'#ff4f9a','titila',360,-5),
   pasillo:()=>{const [x,y]=P(1105,135);return aviso(x,y,'SALIDA',20,'#8affb0')},
   calleNoche:a=>{if(!a)return '';const [x,y]=P(1350,500);return `<g transform="rotate(-3 ${x} ${y})"><rect x="${x-46}" y="${y-17}" width="92" height="34" fill="#ffe94a" opacity=".85"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="21" fill="#111">SE VENDE</text></g>`},
   tavo:a=>{if(!a)return '';const [x,y]=P(300,640);return MOTO(x,y,1)}
@@ -87,7 +87,7 @@ Object.keys(BG).forEach(k=>{
     // en el título la ruleta se corre a la derecha para dejar el nombre del juego a la izquierda
     const img=tit?`<rect width="1280" height="720" fill="#050307"/><image href="img/bg/${f}.webp" x="260" y="${DY}" width="1280" height="853.333" preserveAspectRatio="xMidYMid slice"/><rect width="520" height="720" fill="url(#${vin}t)"/>`
                  :`<image href="img/bg/${f}.webp" x="0" y="${DY}" width="1280" height="853.333" preserveAspectRatio="xMidYMid slice"/>`;
-    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs>
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin slice"><defs>
       <radialGradient id="${vin}" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
       <linearGradient id="${vin}t" x1="0" x2="1"><stop offset=".5" stop-color="#050307"/><stop offset="1" stop-color="#050307" stop-opacity="0"/></linearGradient></defs>
       ${img}${ENCIMA[k]?ENCIMA[k](arg):''}<rect width="1280" height="720" fill="url(#${vin})"/></svg>`;

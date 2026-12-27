@@ -18,9 +18,15 @@ const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO').replace(/,/g,'.');
 EM.fmt=fmt;
 
 /* ---------- escala y orientación ---------- */
+/* El escenario llena la ventana: alto lógico 720 en pantallas anchas (ancho variable),
+   ancho lógico 1280 en pantallas más cuadradas (alto variable). Sin franjas a los lados. */
 function fit(){
-  const W=innerWidth,H=innerHeight,s=Math.min(W/1280,H/720);
-  st.style.transform=`translate(${-640*s}px,${-360*s}px) scale(${s})`;
+  const W=innerWidth,H=innerHeight,a=Math.min(2.45,Math.max(1.2,W/H));
+  let sw=1280,sh=720;if(a>=16/9){sw=Math.round(720*a)}else{sh=Math.round(1280/a)}
+  const s=Math.min(W/sw,H/sh);
+  st.style.width=sw+'px';st.style.height=sh+'px';st.style.setProperty('--sw',sw+'px');st.style.setProperty('--sh',sh+'px');
+  EM.SW=sw;EM.SH=sh;
+  st.style.transform=`translate(${-sw/2*s}px,${-sh/2*s}px) scale(${s})`;
   const coarse=matchMedia('(pointer:coarse)').matches;
   $('#rotate').hidden=!(coarse&&H>W);
 }
@@ -176,7 +182,7 @@ EM.hideBox=hideBox;
 function choose(opts){
   return new Promise(res=>{
     const c=$('#choices');c.innerHTML='';c.hidden=false;
-    opts.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;b.onclick=e=>{e.stopPropagation();if(c.dataset.ya)return;c.dataset.ya=1;b.classList.add('elegida');c.classList.add('cerrando');EM.sfx('ficha');setTimeout(()=>{c.hidden=true;c.innerHTML='';c.classList.remove('cerrando');delete c.dataset.ya;res(k)},260)};c.appendChild(b)});EM.sfx('zumbido');
+    opts.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="talon" aria-hidden="true"><small>Nº</small>${k+1}</span><span class="tx">${esc(o.text)}</span>`;b.onclick=e=>{e.stopPropagation();if(c.dataset.ya)return;c.dataset.ya=1;b.classList.add('elegida');c.classList.add('cerrando');EM.sfx('ficha');setTimeout(()=>{c.hidden=true;c.innerHTML='';c.classList.remove('cerrando');delete c.dataset.ya;res(k)},260)};c.appendChild(b)});EM.sfx('zumbido');
     c.querySelector('button').focus({preventScroll:true});
   });
 }
@@ -259,7 +265,7 @@ async function run(n,from=0){
     const c=cmds[G.pc++];
     try{
       switch(c.t){
-        case 'say':save(G.pc-1);await say(c.who,c.text,c.id,c.ex);break;
+        case 'say':save(G.pc-1);await say(c.who,c.text.replace(/\{(\w+)\}/g,(m,k)=>G.data.txt&&G.data.txt[k]!=null?G.data.txt[k]:m),c.id,c.ex);break;
         case 'bg':{const [nm,ar]=c.arg.split(/\s+/);setBg(nm,ar);await wait(350);break}
         case 'show':c.arg.split(/\s+/).forEach(s=>{const [k,p,e]=s.split(':');showChar(k,p||'c',e||'n')});await wait(250);break;
         case 'hide':hideChar(c.arg||null);await wait(300);break;
@@ -358,9 +364,30 @@ function napList(){
 EM.napList=napList;
 $('#bNap').onclick=e=>{e.stopPropagation();napList()};
 $('#bAuto').onclick=e=>{e.stopPropagation();G.auto=!G.auto;$('#bAuto').setAttribute('aria-pressed',G.auto);if(G.auto)fireClick()};
-$('#bMenu').onclick=e=>{e.stopPropagation();const p=openPanel(`<h3>Menú</h3><div class="row"><button type="button" id="mVoz">${G.voz?'Voces: sí':'Voces: no'}</button><button type="button" id="mFast">${G.fast?'Texto: rápido':'Texto: normal'}</button><button type="button" id="mFull">Pantalla completa</button><button type="button" id="mTit">Volver al título</button></div>${EM.musicaHTML?EM.musicaHTML():''}<p class="small">El juego se guarda solo en este navegador.</p>`);if(EM.musicaUI)EM.musicaUI(p);
-  p.querySelector('#mVoz').onclick=()=>{G.voz=!G.voz;p.querySelector('#mVoz').textContent=G.voz?'Voces: sí':'Voces: no';save()};
-  p.querySelector('#mFast').onclick=()=>{G.fast=!G.fast;p.querySelector('#mFast').textContent=G.fast?'Texto: rápido':'Texto: normal'};
+$('#bMenu').onclick=e=>{e.stopPropagation();
+  const c=CAPS[G.cap],donde=c?(G.cap?'Capítulo '+G.cap:'Prólogo')+' · '+c.titulo:'';
+  const nNaps=Object.keys(G.naps).length,hayVoz=Object.keys(window.VOCES||{}).length>0;
+  const sw=(id,t,on,sub)=>`<label class="sw"><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><input type="checkbox" role="switch" id="${id}" ${on?'checked':''}><i aria-hidden="true"></i></label>`;
+  const p=openPanel(`<h3>Menú</h3><div class="menu">
+   <div class="mCol">
+    <div class="mDonde"><small>Vas en</small><b>${esc(donde)}</b><span>La partida se guarda sola en este navegador.</span></div>
+    <button type="button" class="pri grande" id="mSeguir">Seguir jugando</button>
+    <div class="mPar"><button type="button" id="mLog">Historial</button><button type="button" id="mNaps">Servilletas${nNaps?` · ${nNaps}`:''}</button></div>
+    <button type="button" id="mTit">Volver al título</button>
+   </div>
+   <div class="mCol mAjustes">
+    <div class="mLbl">Ajustes</div>
+    ${sw('mFast','Texto rápido',G.fast,'El texto aparece de una vez.')}
+    ${hayVoz?sw('mVoz','Voces',G.voz,'Lee los diálogos en voz alta.'):''}
+    ${EM.musicaHTML?EM.musicaHTML():''}
+    <button type="button" id="mFull">Pantalla completa</button>
+   </div></div>`);
+  if(EM.musicaUI)EM.musicaUI(p);
+  p.querySelector('#mSeguir').onclick=closePanel;
+  p.querySelector('#mLog').onclick=()=>$('#bLog').click();
+  p.querySelector('#mNaps').onclick=()=>napList();
+  p.querySelector('#mFast').onchange=ev=>{G.fast=ev.target.checked};
+  const v=p.querySelector('#mVoz');if(v)v.onchange=ev=>{G.voz=ev.target.checked;save()};
   p.querySelector('#mFull').onclick=()=>{if(EM.sinFull){EM.toast('En iPhone: Compartir y luego «Agregar a inicio».',4200);return}EM.full();setTimeout(fit,400)};
   p.querySelector('#mTit').onclick=()=>{closePanel();runToken++;clickRes=null;typing=null;hideBox();$('#choices').hidden=true;$('#game').hidden=true;$('#game').innerHTML='';$('#phone').hidden=true;$('#hud').hidden=true;EM.titulo()};
 };

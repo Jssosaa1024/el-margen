@@ -4,7 +4,7 @@ EM.cap(1,{titulo:'Novena',fecha:'16 de diciembre',guion:`
 @sfx luces
 n: La novena empieza a las ocho. A las ocho y media todavía no ha empezado.
 @show rosa:cr:n
-n: Mi mamá corta la natilla en cuadritos iguales. No usa regla. Lleva doce años administrando la cadena y nunca le ha faltado un peso.
+n: Mi mamá corta la natilla a ojo, y todos los cuadritos le salen del mismo tamaño. Lleva doce años administrando la cadena y nunca le ha faltado un peso.
 n: El sobre sigue en el armario, detrás de las cobijas. Lo revisé esta mañana. Sigue siendo un sobre.
 rosa: ¿Usted no va a comer?
 dani: Ahorita.
@@ -37,7 +37,7 @@ valeria: Nada. Que yo estaba despierta.
 # v1m
 valeria: Usted me escribió que todo bien.
 dani: Todo bien.
-valeria: Entonces por qué se acostó con la chaqueta puesta.
+valeria: Entonces por qué se acostó vestido, con chaqueta y zapatos. Usted nunca hace eso.
 @goto v1f
 # v1s
 valeria: Anoche me dejó en visto.
@@ -65,7 +65,7 @@ n: Se agacha. Le pasa la mano junto a la oreja y saca una moneda de quinientos. 
 @show ramiro:cl:l
 n: Cuando ella se ríe, él ya está mirando para otro lado.
 n: Saca del bolsillo de atrás un cuaderno negro, pequeño, de los que venden en la papelería de la esquina. Anota algo sin mirar la hoja y lo guarda.
-n: Pienso que es la lista del mercado. Nadie en esta familia le ha visto nunca una lista del mercado.
+n: Nadie le pregunta qué anota. En esta familia nadie le pregunta nada a mi padrino.
 @hide
 @bg pesebre
 @show ramiro:cr:d
@@ -92,8 +92,8 @@ ramiro/l: Ah.
 n: Mira hacia la mesa grande. Mi mamá sirve chocolate, taza por taza.
 ramiro/l: Doce familias.
 ramiro: ¿Y cómo perdió?
-dani: Mala suerte. Salieron nueve negros seguidos.
-ramiro: Nueve negros. ¿Y antes?
+dani: Mala suerte. Salía negro justo cuando yo había doblado.
+ramiro: Siempre sale justo ahí. ¿Y antes?
 dani: Iba ganando.
 ramiro/s: Claro. Eso es lo que venden.
 @sfx papel

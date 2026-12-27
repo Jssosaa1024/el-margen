@@ -29,6 +29,7 @@ async function escena(THREE,host){
   const T=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
   S.add(new THREE.HemisphereLight('#7a6a9a','#1a0c06',.6));
   const foco=new THREE.SpotLight('#ffe2b0',55,14,.7,.5,1.5);foco.position.set(.5,5.5,1.5);foco.target.position.set(0,0,-.2);foco.castShadow=true;foco.shadow.mapSize.set(1024,1024);S.add(foco,foco.target);
+  {const rel=new THREE.DirectionalLight('#ffd9b0',.9);rel.position.set(0,1.2,6);S.add(rel)} // luz de frente: sin franja negra en el borde
   [['#ff5cb8',-3,-1.8],['#5ce9ff',3,-1.8],['#ffd65a',0,-2.6]].forEach(([c,x,z])=>{const l=new THREE.PointLight(c,8,7,1.6);l.position.set(x,1.4,z);S.add(l)});
   // bombillos de colores de la feria
   for(let i=0;i<14;i++){const c=['#ff5a64','#ffd65a','#5ce9ff','#5cff9c','#ff5cb8'][i%5];const b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:c}));b.position.set(-3.6+i*.55,2.3+Math.sin(i*.9)*.15,-2.2);S.add(b)}
@@ -39,9 +40,23 @@ async function escena(THREE,host){
   const piso=new THREE.Mesh(new THREE.PlaneGeometry(5,3),new THREE.MeshStandardMaterial({color:'#5a1a16',roughness:.95}));piso.rotation.x=-Math.PI/2;piso.receiveShadow=true;S.add(piso);
   const pared=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.32,d),matT);m.position.set(x,.16,z);m.castShadow=m.receiveShadow=true;S.add(m)};
   pared(5.2,.12,0,1.56);pared(5.2,.12,0,-1.56);pared(.12,3.2,-2.56,0);pared(.12,3.2,2.56,0);
-  const base=new THREE.Mesh(new THREE.BoxGeometry(6.4,.3,4.2),matT);base.position.y=-.16;base.receiveShadow=true;S.add(base);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(6.4,.3,4.2),new THREE.MeshStandardMaterial({map:triplex,color:'#e0bf98',roughness:.8,emissive:'#2a1808',emissiveIntensity:.35}));base.position.y=-.16;base.receiveShadow=true;S.add(base);
   // vaso de cuero
-  const vaso=new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.85,28,1,true),new THREE.MeshStandardMaterial({color:'#4a2a16',roughness:.6,side:THREE.DoubleSide}));vaso.position.set(2.0,.44,1.05);vaso.castShadow=true;S.add(vaso);
+  // vaso de cuero: pared por fuera y por dentro, fondo, borde enrollado y costura
+  const [lc,lx]=EM.T3.lienzo(256,256);lx.fillStyle='#6a3d22';lx.fillRect(0,0,256,256);
+  for(let i=0;i<5000;i++){const v=Math.random();lx.fillStyle=v<.5?`rgba(30,14,6,${.12+v*.2})`:`rgba(160,110,70,${(v-.5)*.18})`;lx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
+  for(let i=0;i<40;i++){lx.strokeStyle=`rgba(25,10,4,${.15+Math.random()*.2})`;lx.lineWidth=1;lx.beginPath();const y=Math.random()*256;lx.moveTo(0,y);lx.bezierCurveTo(80,y+Math.random()*20-10,170,y+Math.random()*20-10,256,y+Math.random()*16-8);lx.stroke()}
+  const cuero=T(lc);cuero.wrapS=cuero.wrapT=THREE.RepeatWrapping;cuero.repeat.set(3,1);
+  const matV=new THREE.MeshStandardMaterial({map:cuero,color:'#d49a6a',roughness:.5,metalness:0,emissive:'#2a1206',emissiveIntensity:.4});
+  const matIn=new THREE.MeshStandardMaterial({color:'#2a160c',roughness:.9,side:THREE.BackSide});
+  const vaso=new THREE.Group();
+  const afuera=new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.85,40,1,true),matV);afuera.castShadow=true;afuera.receiveShadow=true;vaso.add(afuera);
+  const adentro=new THREE.Mesh(new THREE.CylinderGeometry(.39,.31,.83,40,1,true),matIn);adentro.position.y=.01;vaso.add(adentro);
+  const fondo=new THREE.Mesh(new THREE.CircleGeometry(.34,40),matV);fondo.rotation.x=Math.PI/2;fondo.position.y=-.425;vaso.add(fondo);
+  const fondoIn=new THREE.Mesh(new THREE.CircleGeometry(.31,40),matIn.clone());fondoIn.material.side=THREE.FrontSide;fondoIn.rotation.x=-Math.PI/2;fondoIn.position.y=-.4;vaso.add(fondoIn);
+  const borde=new THREE.Mesh(new THREE.TorusGeometry(.405,.026,10,48),new THREE.MeshStandardMaterial({color:'#8a5532',roughness:.45}));borde.rotation.x=Math.PI/2;borde.position.y=.425;borde.castShadow=true;vaso.add(borde);
+  const costura=new THREE.Mesh(new THREE.TorusGeometry(.36,.008,6,48),new THREE.MeshStandardMaterial({color:'#e8d2a8',roughness:.6}));costura.rotation.x=Math.PI/2;costura.position.y=-.3;vaso.add(costura);
+  vaso.position.set(2.0,.44,1.05);S.add(vaso);
   // dados
   const mats=[3,4,1,6,2,5].map(v=>new THREE.MeshStandardMaterial({map:T(texCara(v)),roughness:.35}));
   const geo=cajaRedonda(THREE,.5,.08,6);
