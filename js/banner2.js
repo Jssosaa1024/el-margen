@@ -52,7 +52,7 @@ GAMES.banner=function(el,args){return new Promise(fin=>{
     if(ocupado||gemas<160*n)return;ocupado=true;gemas-=160*n;gastoPrueba+=160*n;cifras();
     const res=Array.from({length:n},un);
     const car=$('#gCar');car.className='gbCartas n'+n;
-    car.innerHTML=res.map((r,i)=>`<div class="gbCarta r${r}" style="--d:${i*.12}s"><div class="gbDorso">${ESTRELLA}</div><div class="gbFrente">${ESTRELLA}<b>${r===5?'Ámbar':r===4?pick(NOMBRES4):pick(NOMBRES3)}</b><small>${'★'.repeat(r)}</small></div></div>`).join('');
+    car.innerHTML=res.map((r,i)=>`<div class="gbCarta r${r}" style="--d:${i*.12}s"><div class="gbDorso"${ARTE.hay('gacha-dorso')?` style="background:center/cover url(${ARTE.l2('gacha-dorso')})"`:''}>${ESTRELLA}</div><div class="gbFrente"${(()=>{const f=['','gacha-comun','gacha-comun','gacha-rara','gacha-epica','gacha-legendaria'][r];return ARTE.hay(f)?` style="background:center/cover url(${ARTE.l2(f)})"`:''})()}>${ESTRELLA}<b>${r===5?'Ámbar':r===4?pick(NOMBRES4):pick(NOMBRES3)}</b><small>${'★'.repeat(r)}</small></div></div>`).join('');
     EM.sfx('papel');
     await wait(80);car.querySelectorAll('.gbCarta').forEach(c=>c.classList.add('vuelta'));
     await wait(n*120+700);

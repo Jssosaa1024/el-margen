@@ -10,7 +10,7 @@ function pintaTitulo(){
 EM.titulo=pintaTitulo;
 const touch=matchMedia('(pointer:coarse)').matches;
 function arranca(n,from,d){if(touch)EM.full();EM.start(n,from,d)}
-$('#tCont').onclick=()=>{const d=EM.load();if(!d)return;arranca(d.cap,d.pc||0,d)};
+$('#tCont').onclick=()=>{const d=EM.load();if(!d)return;arranca(d.cap,d.pc||0,d);if(d.aviso)setTimeout(()=>EM.toast(d.aviso),900)};
 $('#tNew').onclick=()=>{EM.reset();arranca(0)};
 function tituloPanel(html){tit.hidden=true;const p=EM.openPanel(html);p.querySelector('.x').onclick=()=>{EM.closePanel();tit.hidden=false};return p}
 $('#tCaps').onclick=()=>{

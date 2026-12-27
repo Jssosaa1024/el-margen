@@ -121,7 +121,7 @@ GAMES.rifa=function(el,args){return new Promise(fin=>{
       $('#fV').oninput=e=>{premio=+e.target.value;pinta()};$('#fT').onchange=e=>{D.todos=e.target.checked};$('#fC').onchange=e=>{D.cuentas=e.target.checked};
     }else{
       $('#fIzq').innerHTML=`<div class="rfDis"><h3>¿Qué se rifa?</h3><p class="hint">El premio se compra antes de vender. Lo que no se venda también juega.</p>
-        <div class="rfPremios">${PREMIOS.map((p,i)=>`<button type="button" data-i="${i}" class="rfPremio"><span class="rfDib">${DIBUJO[p.k]}</span><b>${p.t}</b><small>Cuesta ${fmt(p.v)}</small></button>`).join('')}</div>
+        <div class="rfPremios">${PREMIOS.map((p,i)=>`<button type="button" data-i="${i}" class="rfPremio"><span class="rfDib">${ARTE.hay('premio-'+p.k)?`<img class="rfFoto" src="${ARTE.l2('premio-'+p.k)}" alt="">`:DIBUJO[p.k]}</span><b>${p.t}</b><small>Cuesta ${fmt(p.v)}</small></button>`).join('')}</div>
         <div class="slider rfPrecio">Precio del número <input id="fP" type="range" min="10000" max="50000" step="5000" value="${precio}"> <b id="fPv"></b></div></div>`;
       el.querySelectorAll('.rfPremio').forEach(b=>b.onclick=()=>{premio=+b.dataset.i;EM.sfx('papel');pinta()});
     }
@@ -144,7 +144,7 @@ GAMES.rifa=function(el,args){return new Promise(fin=>{
     for(let i=0;i<ruta.length;i++){
       $('#fDia').textContent=justa?'':i<3?'Miércoles 17':'Jueves 18';
       const k=ruta[i],v=V[k];
-      $('#fIzq').innerHTML=`<div class="rfVecino">${v.tipo==='persona'?`<div class="ch rfch">${ARTE.persona(v.img,{})}</div>`:v.tipo==='ventana'?VENTANA:PUERTA}</div>
+      $('#fIzq').innerHTML=`<div class="rfVecino">${v.tipo==='persona'?`<div class="ch rfch">${ARTE.persona(v.img,{})}</div>`:v.tipo==='ventana'?(ARTE.hay('hernan-ventana')?`<div class="ch rfch"><img src="${ARTE.l2('hernan-ventana')}" alt=""></div>`:VENTANA):(ARTE.hay('perro-puerta')?`<div class="ch rfch"><img src="${ARTE.l2('perro-puerta')}" alt=""></div>`:PUERTA)}</div>
         <div class="rfHabla"><div class="rfQuien">${esc(v.n)}</div><div class="rfTexto" id="fTxt"></div><div class="rfInt"><span>Interés</span><i id="fInt"></i></div><div class="rfArgs" id="fArgs"></div></div>`;
       EM.sfx(v.tipo==='persona'?'timbre':'tic');
       const linea=html=>{const box=$('#fTxt');const p=document.createElement('p');p.innerHTML=html;box.appendChild(p);while(box.children.length>3)box.firstChild.remove();[...box.children].forEach((x,j,a)=>x.classList.toggle('vieja',j<a.length-1))};

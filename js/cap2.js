@@ -77,7 +77,7 @@ lucia: Esos son los peores. Todo el mundo está contando.
 @goto lucfin
 # v2
 lucia/s: Qué bien. Los niños de la cuadra van a estar felices.
-n: Asiento. No sé cuál cuadra.
+n: Digo que sí con la cabeza. No sé de qué niños habla.
 # lucfin
 lucia: Me llamo Lucía. Atiendo un puesto en la feria de enero, si quiere pasar.
 @hide

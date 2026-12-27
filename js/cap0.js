@@ -36,6 +36,7 @@ n: Al fondo, en la barra, un señor de chaqueta clara le da vueltas a una moneda
 - Ir derecho a la caja -> caja0
 - Pedir algo en la barra -> barra0 | barra
 # barra0
+@show mesero:cr:n
 mesero: ¿Qué se toma?
 dani: ¿Cuánto vale una gaseosa?
 mesero/s: Aquí adentro, nada. Invita la casa.
@@ -43,7 +44,9 @@ n: Me la sirve con hielo, en vaso de vidrio, con servilleta. En la panadería de
 n: El señor de la chaqueta clara se para antes de que yo llegue a la butaca de al lado. Deja la moneda en el mostrador, parada de canto.
 n: No se cae.
 n: Cuando vuelvo a mirar, ya no está la moneda.
+@hide mesero
 # caja0
+@show cajera:cr:n
 cajera: ¿Cuánto le cambio?
 @choice
 - Cien mil. El resto se queda en el sobre. -> cien0 | prudente
@@ -56,7 +59,9 @@ n: Cambio doscientos mil. La cajera los cuenta con una sola mano, sin mirarlos.
 cajera/s: Para no estar volviendo.
 n: Es lo que yo iba a decir.
 # mesa0
+@hide cajera
 @bg mesa
+@show bigote:l:n
 n: Encima de la mesa hay una pantalla con los últimos números. Rojo, negro, negro, rojo, cero, rojo, rojo, rojo.
 n: Un señor de bigote los copia en un papelito. Lleva tres hojas por los dos lados.
 cliente: Ya le toca al negro. Mírelo. Le toca.
@@ -72,6 +77,7 @@ n: Saco el celular. Tengo el sistema anotado, para que no se me olvide en la emo
 @/notas
 crupier: Hagan sus apuestas.
 @hide crupier
+@hide bigote
 @game ruleta
 @show crupier:c:n
 crupier: No va más.

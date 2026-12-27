@@ -35,7 +35,7 @@ async function escena(THREE,host){
   for(let i=0;i<14;i++){const c=['#ff5a64','#ffd65a','#5ce9ff','#5cff9c','#ff5cb8'][i%5];const b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:c}));b.position.set(-3.6+i*.55,2.3+Math.sin(i*.9)*.15,-2.2);S.add(b)}
   // tablero de triplex con bordes
   const [mc,mx]=EM.T3.lienzo(512,512);EM.T3.grano(mx,512,512,'#9a7650',20,120);
-  const triplex=T(mc);triplex.wrapS=triplex.wrapT=THREE.RepeatWrapping;triplex.repeat.set(2,1);
+  const triplex=ARTE.hay('tex-madera')?T(ARTE.img2('tex-madera')):T(mc);triplex.wrapS=triplex.wrapT=THREE.RepeatWrapping;triplex.repeat.set(2,1);
   const matT=new THREE.MeshStandardMaterial({map:triplex,roughness:.8});
   const piso=new THREE.Mesh(new THREE.PlaneGeometry(5,3),new THREE.MeshStandardMaterial({color:'#5a1a16',roughness:.95}));piso.rotation.x=-Math.PI/2;piso.receiveShadow=true;S.add(piso);
   const pared=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.32,d),matT);m.position.set(x,.16,z);m.castShadow=m.receiveShadow=true;S.add(m)};
@@ -46,7 +46,7 @@ async function escena(THREE,host){
   const [lc,lx]=EM.T3.lienzo(256,256);lx.fillStyle='#6a3d22';lx.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){const v=Math.random();lx.fillStyle=v<.5?`rgba(30,14,6,${.12+v*.2})`:`rgba(160,110,70,${(v-.5)*.18})`;lx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
   for(let i=0;i<40;i++){lx.strokeStyle=`rgba(25,10,4,${.15+Math.random()*.2})`;lx.lineWidth=1;lx.beginPath();const y=Math.random()*256;lx.moveTo(0,y);lx.bezierCurveTo(80,y+Math.random()*20-10,170,y+Math.random()*20-10,256,y+Math.random()*16-8);lx.stroke()}
-  const cuero=T(lc);cuero.wrapS=cuero.wrapT=THREE.RepeatWrapping;cuero.repeat.set(3,1);
+  const cuero=ARTE.hay('tex-cuero')?T(ARTE.img2('tex-cuero')):T(lc);cuero.wrapS=cuero.wrapT=THREE.RepeatWrapping;cuero.repeat.set(3,1);
   const matV=new THREE.MeshStandardMaterial({map:cuero,color:'#d49a6a',roughness:.5,metalness:0,emissive:'#2a1206',emissiveIntensity:.4});
   const matIn=new THREE.MeshStandardMaterial({color:'#2a160c',roughness:.9,side:THREE.BackSide});
   const vaso=new THREE.Group();
@@ -140,7 +140,7 @@ GAMES.dados=function(el,args){
       const ganan=Object.values(asig).filter(v=>v>0).length;
       const pagoEsp=Object.entries(asig).reduce((a,[s,v])=>a+COMB(+s)/36*PREM[v].c,0);
       $('#dDer').innerHTML=`<div class="ddPanel"><h3>El tablero</h3><p class="hint">Toca una suma para cambiar lo que paga. La barra de atrás es lo que te salió a ti.</p>
-        <div class="ddSumas">${Array.from({length:11},(_,i)=>{const s=i+2,p=PREM[asig[s]];const f=nMios?mios[s]/nMios:COMB(s)/36;return `<button type="button" data-s="${s}" style="--c:${p.col}"><i style="height:${Math.min(100,f*500)|0}%"></i><b>${s}</b><small>${p.t}</small></button>`}).join('')}</div>
+        <div class="ddSumas">${Array.from({length:11},(_,i)=>{const s=i+2,p=PREM[asig[s]];const f=nMios?mios[s]/nMios:COMB(s)/36;return `<button type="button" data-s="${s}" style="--c:${p.col}"><i style="height:${Math.min(100,f*500)|0}%"></i><b>${s}</b>${ARTE.hay({pel:'dado-peluche',bot:'dado-botella',rad:'dado-parlante'}[p.k])?`<img class="ddIco" src="${ARTE.l2({pel:'dado-peluche',bot:'dado-botella',rad:'dado-parlante'}[p.k])}" alt="">`:''}<small>${p.t}</small></button>`}).join('')}</div>
         <div class="ddVe">La gente ve <b>${ganan} de 11</b> sumas con premio</div>
         <div class="slider">Tiro <input id="dP" type="range" min="2000" max="10000" step="1000" value="${precio}"> <b>${fmt(precio)}</b></div>
         <div class="lbl">Tavo de gancho</div><div class="ddGancho">${['No','A ratos','Toda la noche'].map((t,i)=>`<button type="button" data-g="${i}" class="${i===gancho?'pri':''}">${t}</button>`).join('')}</div>

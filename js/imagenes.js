@@ -10,6 +10,19 @@ const POSE={gladys:'n',fabiola:'ns',ramiro:'nsld',rosa:'ndfls',valeria:'ndfsu',t
 const BG={calle:'calle',salon:'salon',mesa:'mesa',pasillo:'pasillo',bus:'bus',patio:'patio',pesebre:'pesebre',
   casa:a=>a?'casa-noche':'casa',carro:a=>a?'carro-noche':'carro',parroquia:'parroquia',feria:'feria',cuarto:'cuarto',
   sala:'sala',cabina:'cabina',oficina:'oficina',tavo:'tavo',calleNoche:'calle-noche',titulo:'titulo'};
+
+/* ---------- lote 2: imágenes que reemplazan dibujos de código cuando existen en img/lote2/ ---------- */
+const LOTE2=['moto-tavo','cartulina-vende','premio-mercado','premio-tele','premio-bici','hernan-ventana','perro-puerta',
+ 'dado-peluche','dado-botella','dado-parlante','sobre-lleno','sobre-vacio','manos','contacto','billetes','cartel','casco','moneda-natilla',
+ 'cajera-n','mesero-n','bigote-n','portero-s','madretavo-d','julian-s','av-tavo','av-vale','av-mama','av-ramiro','av-lucia','av-jugada',
+ 'sim-siete','sim-diamante','sim-trebol','sim-estrella','gacha-dorso','gacha-comun','gacha-rara','gacha-epica','gacha-legendaria','cancha','tex-madera','tex-cuero'];
+const HAY={},IMG2={};
+const L2=n=>(window.EM&&EM.imgURL?EM.imgURL('img/lote2/'+n+'.webp'):'img/lote2/'+n+'.webp');
+A.hay=n=>!!HAY[n];A.l2=L2;A.img2=n=>IMG2[n];
+(typeof fetch==='function'?fetch((window.EM&&EM.imgURL?EM.imgURL('img/lote2/lista.json'):'img/lote2/lista.json')):Promise.reject()).then(r=>r.ok?r.json():[]).catch(()=>[]).then(lista=>LOTE2.filter(n=>lista.includes(n)).forEach(n=>{const im=new Image();im.onload=()=>{HAY[n]=true;IMG2[n]=im;
+  const m=n.match(/^(portero|madretavo|julian)-(\w)$/);if(m&&POSE[m[1]]&&!POSE[m[1]].includes(m[2]))POSE[m[1]]+=m[2];
+  const nu=n.match(/^(cajera|mesero|bigote)-n$/);if(nu)POSE[nu[1]]='n';};im.src=L2(n)}));
+
 const silueta=A.persona;
 function postura(e){
   if(e.cara) return 'cara';
@@ -22,12 +35,13 @@ function postura(e){
 }
 const RESERVA={f:'dn',u:'sn',d:'n',l:'n',s:'n'};
 A.persona=function(key,e={}){
-  const p=POSE[key]; if(!p) return silueta(key,e);
+  const p=POSE[key]; if(!p) return ['cajera','mesero','bigote'].includes(key)?'':silueta(key,e);
   let c=postura(e);
   if(c==='cara'){ if(key==='ramiro') return `<img class="cara" src="img/pj/ramiro-cara.webp" alt="" draggable="false">`; c='n'; }
   if(!p.includes(c)) c=[...(RESERVA[c]||'n')].find(x=>p.includes(x))||'n';
   const vuelta=e.look>0&&c==='l';
-  const img=`<img src="img/pj/${key}-${c}.webp" alt="" draggable="false">`;
+  const src=['cajera','mesero','bigote'].includes(key)||HAY[key+'-'+c]&&!/^(ramiro|rosa|valeria|tavo|lucia|elkin|gladys|fabiola|crupier)$/.test(key)?L2(key+'-'+c):`img/pj/${key}-${c}.webp`;
+  const img=`<img src="${src}" alt="" draggable="false">`;
   return vuelta?`<div style="height:100%;transform:scaleX(-1)">${img}</div>`:img;
 };
 /* ---------- fondos ---------- */
@@ -74,8 +88,8 @@ const MOTO=(x,y,s)=>{/* silueta a contraluz, como los personajes */
 const ENCIMA={
   calle:()=>aviso(799,100,'CASINO LUCERO',54,'#ff4f9a','titila',360,-5),
   pasillo:()=>{const [x,y]=P(1105,135);return aviso(x,y,'SALIDA',20,'#8affb0')},
-  calleNoche:a=>{if(!a)return '';const [x,y]=P(1350,500);return `<g transform="rotate(-3 ${x} ${y})"><rect x="${x-46}" y="${y-17}" width="92" height="34" fill="#ffe94a" opacity=".85"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="21" fill="#111">SE VENDE</text></g>`},
-  tavo:a=>{if(!a)return '';const [x,y]=P(300,640);return MOTO(x,y,1)}
+  calleNoche:a=>{if(!a)return '';const [x,y]=P(1350,500);if(HAY['cartulina-vende'])return `<g transform="rotate(-3 ${x} ${y})"><image href="${L2('cartulina-vende')}" x="${x-70}" y="${y-70}" width="140" height="140"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="26" fill="#1a1a1a">SE VENDE</text></g>`;return `<g transform="rotate(-3 ${x} ${y})"><rect x="${x-46}" y="${y-17}" width="92" height="34" fill="#ffe94a" opacity=".85"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="21" fill="#111">SE VENDE</text></g>`},
+  tavo:a=>{if(!a)return '';const [x,y]=P(300,640);if(HAY['moto-tavo'])return `<image href="${L2('moto-tavo')}" x="${x-230}" y="${y-200}" width="460" height="307"/>`;return MOTO(x,y,1)}
 };
 const fondoCodigo={};
 Object.keys(BG).forEach(k=>{
@@ -108,4 +122,13 @@ try{const st=document.createElement('style');st.textContent=`
 .ch img.cara{object-fit:cover;animation:none}
 #luz{opacity:.55}`;document.head.appendChild(st);
 if(document.readyState==='complete')setTimeout(precarga,800);else addEventListener('load',()=>setTimeout(precarga,800));}catch(e){}
+})();
+
+/* insertos pintados del lote 2, con el texto que pone el juego */
+(function(){const A=window.ARTE;if(!A||!A.I)return;
+ const MAPA={sobre:['sobre-lleno','<text x="250" y="300" font-family="Caveat,cursive" font-size="44" fill="#1d2a6a" transform="rotate(-6 380 240)">Cadena. Diciembre.</text>'],
+  sobreVacio:['sobre-vacio',''],manos:['manos',''],contacto:['contacto',''],billetes:['billetes',''],casco:['casco',''],monedaNatilla:['moneda-natilla',''],
+  cartel:['cartel','<text x="380" y="235" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="42" fill="#1a1a1a">SE VENDE</text><text x="380" y="280" text-anchor="middle" font-family="Caveat,cursive" font-size="32" fill="#1a1a1a">310 482 ••••</text>']};
+ Object.entries(MAPA).forEach(([k,[f,txt]])=>{const viejo=A.I[k];if(!viejo)return;A.I[k]=function(){if(!ARTE.hay(f))return viejo.apply(this,arguments);
+   return `<svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><image href="${ARTE.l2(f)}" x="0" y="-15" width="760" height="506.7" preserveAspectRatio="xMidYMid slice"/>${txt}</svg>`}});
 })();

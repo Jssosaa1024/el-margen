@@ -209,7 +209,7 @@ async function phone(contact,msgs,kind){
   let min=37+Math.floor(Math.random()*12);const hora=()=>`11:${String(min%60).padStart(2,'0')} p. m.`;
   const barra=`<div class="sb"><span>${hora().replace(' p. m.','')}</span><span class="sbi"><i class="sen"></i><i class="wifi"></i><i class="bat"></i></span></div>`;
   ph.innerHTML=kind==='notas'?`${barra}<div class="top"><span class="atras">‹ Notas</span><b>${esc(contact)}</b></div><div class="msgs"></div>`:
-    `${barra}<div class="top"><span class="atras">‹</span><span class="av">${esc(ini)}</span><span class="who"><b>${esc(contact)}</b><small class="est">en línea</small></span><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></span></div><div class="msgs"><div class="m sys fecha">Hoy</div></div><div class="bar"><span class="emo"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.5q4 3.5 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="field"></div><span class="mic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span></div>`;
+    `${barra}<div class="top"><span class="atras">‹</span>${(()=>{const f={tavo:'av-tavo',vale:'av-vale',valeria:'av-vale',mamá:'av-mama',mama:'av-mama',socio:'av-ramiro',ramiro:'av-ramiro',padrino:'av-ramiro',lucía:'av-lucia',lucia:'av-lucia','la jugada':'av-jugada'}[String(contact).toLowerCase()];return f&&ARTE.hay&&ARTE.hay(f)?`<span class="av" style="background:center/cover url(${ARTE.l2(f)})"></span>`:`<span class="av">${esc(ini)}</span>`})()}<span class="who"><b>${esc(contact)}</b><small class="est">en línea</small></span><span class="ico"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></svg></span></div><div class="msgs"><div class="m sys fecha">Hoy</div></div><div class="bar"><span class="emo"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.5q4 3.5 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="field"></div><span class="mic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span></div>`;
   const box=ph.querySelector('.msgs'),field=ph.querySelector('.field'),est=ph.querySelector('.est');
   hideBox();focus(null);
   const add=(cls,t)=>{const d=document.createElement('div');d.className='m '+cls;d.textContent=t;
@@ -265,7 +265,7 @@ async function run(n,from=0){
     const c=cmds[G.pc++];
     try{
       switch(c.t){
-        case 'say':save(G.pc-1);await say(c.who,c.text.replace(/\{(\w+)\}/g,(m,k)=>G.data.txt&&G.data.txt[k]!=null?G.data.txt[k]:m),c.id,c.ex);break;
+        case 'say':save(G.pc-1);await say(c.who,c.text.replace(/\{(\w+)\}/g,(m,k)=>G.data.txt&&G.data.txt[k]!=null?G.data.txt[k]:({vueltas:'varias',giros:'muchos'}[k]??m)),c.id,c.ex);break;
         case 'bg':{const [nm,ar]=c.arg.split(/\s+/);setBg(nm,ar);await wait(350);break}
         case 'show':c.arg.split(/\s+/).forEach(s=>{const [k,p,e]=s.split(':');showChar(k,p||'c',e||'n')});await wait(250);break;
         case 'hide':hideChar(c.arg||null);await wait(300);break;
@@ -302,7 +302,8 @@ function fx(k){
 }
 EM.fx=fx;
 async function card(a,b){
-  const c=$('#card');c.hidden=false;c.innerHTML=`<div><h2>${esc(a)}</h2>${b?`<p>${esc(b)}</p>`:''}</div>`;EM.sfx('zumbido');setTimeout(()=>EM.sfx('zumbido'),380);
+  const c=$('#card');c.hidden=false;const capN=['Prólogo','Capítulo uno','Capítulo dos','Capítulo tres','Capítulo cuatro','Capítulo cinco','Capítulo seis','Capítulo siete'][G.cap];const esCap=CAPS[G.cap]&&CAPS[G.cap].titulo===a;
+  c.innerHTML=`<div>${esCap&&capN?`<small class="cKick">${capN}</small>`:''}<h2>${esc(a)}</h2>${b?`<p>${esc(b)}</p>`:''}${esCap?'<i class="cRaya"></i>':''}</div>`;EM.sfx('zumbido');setTimeout(()=>EM.sfx('zumbido'),380);
   await wait(600);await Promise.race([nextClick(),wait(3200)]);clickRes=null;
   c.hidden=true;
 }
@@ -328,12 +329,23 @@ EM.goCap=goCap;
 const KEY='elmargen-v1';
 function save(pc){
   if(pc!==undefined)G.savePc=pc;
-  const d={cap:G.cap,pc:G.savePc??G.pc,vars:G.vars,flags:G.flags,naps:G.naps,data:G.data,scene:G.scene,voz:G.voz};
+  const pc0=G.savePc??G.pc,cm=CAPS[G.cap]&&CAPS[G.cap].p.cmds[pc0];
+  const d={ver:2,cap:G.cap,pc:pc0,ref:cm?huella(cm):'',vars:G.vars,flags:G.flags,naps:G.naps,data:G.data,scene:G.scene,voz:G.voz};
   try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
   G.snap=d;
 }
 EM.save=save;
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function huella(x){return x.t+'|'+(x.who||'')+'|'+(x.text||x.arg||'')}
+/* partidas guardadas antes del 27-dic: cómo se corrieron las líneas de cada capítulo */
+const CORRE={"0": [[0, 0], [20, 1], [27, 3], [34, 4], [35, 5], [45, 6]]};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)ubica(d);return d}catch(e){return null}}
+function ubica(d){const c=CAPS[d.cap];if(!c){d.cap=0;d.pc=0;d.aviso='Tu partida guardada era de una versión anterior. Retomas desde el prólogo.';return}
+  const cmds=c.p.cmds;let pc=d.pc||0;
+  if(!d.ver&&CORRE[d.cap]){let dl=0;for(const [k,v] of CORRE[d.cap])if(pc>=k)dl=v;pc+=dl}
+  if(d.ref){if(!cmds[pc]||huella(cmds[pc])!==d.ref){let hit=-1;for(let r=1;r<cmds.length&&hit<0;r++){for(const q of [pc-r,pc+r])if(cmds[q]&&huella(cmds[q])===d.ref){hit=q;break}}
+    if(hit>=0)pc=hit;else{pc=0;d.aviso='El juego se actualizó y cambió esta parte. Retomas desde el inicio del capítulo.'}}}
+  if(pc>=cmds.length){pc=0;d.aviso='El juego se actualizó. Retomas desde el inicio del capítulo.'}
+  d.pc=pc;d.ver=2}
 EM.load=load;
 function markMax(n){try{const m=+localStorage.getItem(KEY+'-max')||0;if(n>m)localStorage.setItem(KEY+'-max',n)}catch(e){}}
 EM.maxCap=()=>{try{return +localStorage.getItem(KEY+'-max')||0}catch(e){return 0}};

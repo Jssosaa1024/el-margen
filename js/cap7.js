@@ -74,7 +74,9 @@ HOOKS.fin=async(k)=>{
   const st=EM.$('#stage');EM.$('#hud').hidden=true;EM.hideBox();
   await wait(2500);EM.fx('negro');await wait(3500);
   const c=EM.$('#card');c.hidden=false;
-  c.innerHTML=`<div style="max-width:900px"><h2>El margen</h2><p style="margin-top:28px;font-size:26px;font-style:normal">Si apostar te está quitando más de lo que te da, a ti o a alguien cercano, hablarlo con alguien de confianza es un buen primer paso.</p><p style="font-size:22px;font-style:normal;margin-top:22px">Las servilletas quedan guardadas en el título. Puedes volver a cualquier capítulo y decidir distinto.</p><button type="button" id="finT" style="margin-top:30px">Volver al título</button></div>`;
+  try{localStorage.setItem('elmargen-v1-fin-'+k,'1')}catch(e){}
+  const NF={pagar:'Lo que se paga',servilleta:'La servilleta',aprendiz:'El aprendiz'};let nf=0;try{nf=Object.keys(NF).filter(x=>localStorage.getItem('elmargen-v1-fin-'+x)).length}catch(e){}
+  c.innerHTML=`<div style="max-width:900px"><small class="cKick">Final · ${NF[k]||''}</small><h2>El margen</h2><p class="small" style="opacity:.7;margin-top:6px">Finales encontrados: ${nf} de 3</p><p style="margin-top:28px;font-size:26px;font-style:normal">Si apostar te está quitando más de lo que te da, a ti o a alguien cercano, hablarlo con alguien de confianza es un buen primer paso.</p><p style="font-size:22px;font-style:normal;margin-top:22px">Las servilletas quedan guardadas en el título. Puedes volver a cualquier capítulo y decidir distinto.</p><button type="button" id="finT" style="margin-top:30px">Volver al título</button></div>`;
   EM.fx('luz');
   await new Promise(r=>c.querySelector('#finT').onclick=r);
   c.hidden=true;c.innerHTML='';EM.hideChar();EM.setImg(null);

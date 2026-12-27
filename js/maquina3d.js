@@ -22,6 +22,7 @@ function texTira(){
     const g=x.createLinearGradient(i*256,0,i*256+256,0);g.addColorStop(0,'#e9e2d2');g.addColorStop(.5,'#fffdf6');g.addColorStop(1,'#e9e2d2');x.fillStyle=g;x.fillRect(i*256,0,256,256);
     x.save();x.translate(cx,128);x.rotate(Math.PI/2);x.textAlign='center';x.textBaseline='middle';
     if(s==='BAR'){x.fillStyle='#1a1a1a';x.beginPath();x.roundRect(-98,-42,196,84,14);x.fill();x.fillStyle='#ffe7a0';x.font='800 64px "Barlow Condensed", sans-serif';x.fillText('BAR',0,2)}
+    else if(ARTE.hay({'7':'sim-siete','◆':'sim-diamante','♣':'sim-trebol','★':'sim-estrella'}[s])){x.drawImage(ARTE.img2({'7':'sim-siete','◆':'sim-diamante','♣':'sim-trebol','★':'sim-estrella'}[s]),-110,-110,220,220)}
     else{x.fillStyle=COL[s];x.font=`800 ${s==='7'?190:150}px "Barlow Condensed", serif`;x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.25)';x.strokeText(s,0,8);x.fillText(s,0,8)}
     x.restore();x.fillStyle='rgba(0,0,0,.12)';x.fillRect(i*256+252,0,4,256)});
   return c;

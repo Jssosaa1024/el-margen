@@ -51,7 +51,7 @@ valeria/s: Tenía una rayita. Yo vi.
 valeria: Llegó el padrino.
 n: Nadie lo invitó. Nadie se sorprende.
 @show ramiro:cl:s
-n: Camisa planchada, chaqueta clara. Demasiado buena para el carro.
+n: Camisa planchada, chaqueta clara. Demasiado elegante para ese carro tan viejo.
 ramiro: Rosita. Traje buñuelos.
 rosa: Usted siempre trae buñuelos.
 ramiro/s: Y usted siempre los recibe. Somos gente de costumbres.

@@ -6,7 +6,7 @@ n: Valeria juega en el celular en la mesa del comedor. Yo trabajo en el portáti
 n: Su juego se llama Estrellas de Ámbar. Tiene una música que se queda pegada.
 valeria/d: Me faltan treinta tiros para la lástima.
 dani: ¿Para qué?
-valeria/u: Para que me la den segura. Ámbar. La dorada.
+valeria/u: Así le dicen: si uno tira muchas veces sin que le salga, el juego le tiene lástima y se la da segura. Ámbar. La dorada.
 @if ayudaTarea -> v6a
 @goto v6b
 # v6a

@@ -560,28 +560,28 @@ html{touch-action:manipulation}
    rifa con muescas a los lados; las decisiones llevan talón numerado
    con perforación, y al escoger el talón se arranca.
    =================================================================== */
-button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)){
+button:not(:where(.chip,.rfPremio,[data-s],[data-q],#hud button,.ctNum button,.ddSumas button,.nap button)){
   --b:rgba(180,170,210,.42);--f:#0c0913;--fg:#ddd6ea;--n:9px;
   position:relative;isolation:isolate;overflow:visible;border:0;border-radius:9px;background:var(--b);color:var(--fg);
   box-shadow:none;text-shadow:none;padding:12px 34px;animation:none;
   -webkit-mask:radial-gradient(circle var(--n) at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
           mask:radial-gradient(circle var(--n) at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
   transition:background .15s,color .15s,transform .1s,filter .15s}
-button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button))::before{
+button:not(:where(.chip,.rfPremio,[data-s],[data-q],#hud button,.ctNum button,.ddSumas button,.nap button))::before{
   content:"";position:absolute;inset:2px;z-index:-1;border-radius:7px;
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),var(--f);
   -webkit-mask:radial-gradient(circle calc(var(--n) + 2px) at -2px 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle calc(var(--n) + 2px) at calc(100% + 2px) 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
           mask:radial-gradient(circle calc(var(--n) + 2px) at -2px 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle calc(var(--n) + 2px) at calc(100% + 2px) 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat}
-button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button))::after{
+button:not(:where(.chip,.rfPremio,[data-s],[data-q],#hud button,.ctNum button,.ddSumas button,.nap button))::after{
   content:"";display:block;position:absolute;inset:6px calc(var(--n) + 6px);border:1px dashed rgba(255,255,255,.09);border-radius:4px;transform:none;background:none;pointer-events:none;transition:none}
-button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover,
-button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):focus-visible,
+button:not(:where(.chip,.rfPremio,[data-s],[data-q],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover,
+button:not(:where(.chip,.rfPremio,[data-s],[data-q],#hud button,.ctNum button,.ddSumas button,.nap button)):focus-visible,
 button.pri:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)){
   --b:#ffc478;--f:radial-gradient(130% 160% at 50% 130%,rgba(255,150,50,.42),rgba(255,150,50,0) 62%),#170d0a;--fg:#fff1d6;
   background:var(--b);color:var(--fg);border:0;box-shadow:none;transform:none;animation:none;text-shadow:0 0 6px rgba(255,200,130,.9),0 0 16px rgba(255,150,60,.6)}
-button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover{filter:brightness(1.08)}
+button:not(:where(.chip,.rfPremio,[data-s],[data-q],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover{filter:brightness(1.08)}
 button.pri:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):hover{--b:#ffe3b4;filter:brightness(1.12)}
-button:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):active{transform:translateY(1px) scale(.985)}
+button:not(:where(.chip,.rfPremio,[data-s],[data-q],#hud button,.ctNum button,.ddSumas button,.nap button)):not([disabled]):active{transform:translateY(1px) scale(.985)}
 button[aria-pressed=true]:not(:where(.chip,#hud button)),button.sel:not(:where(.chip,.rfPremio,.ddSumas button)){
   --b:#ff5cb8;--f:radial-gradient(130% 160% at 50% 130%,rgba(255,60,170,.4),rgba(255,60,170,0) 62%),#170a12;--fg:#ffe3f3;text-shadow:0 0 8px rgba(255,92,184,.9)}
 button[disabled]:not(:where(.chip,.rfPremio,[data-s],#hud button,.ctNum button,.ddSumas button,.nap button)){opacity:.4;border:0}
@@ -673,3 +673,23 @@ button.grande{font:400 32px/1.1 "Tilt Neon",sans-serif;padding:16px 40px;--n:12p
 .r3foot button:not(.chip){font-size:21px;padding:10px 20px;min-height:50px;white-space:nowrap}
 .r3foot .r3chips{gap:8px}
 .r3sobre b{color:#cfc7e2;text-shadow:none;font-size:32px}
+.rfFoto{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,196,120,.45))}
+.ddIco{width:46px;height:46px;object-fit:contain;margin:2px 0}
+.r2foot{flex-wrap:nowrap!important;gap:8px}
+.r2foot button:not(.chip){padding:8px 12px;font-size:15px;white-space:nowrap}
+.r2foot .chip{width:52px;height:52px}
+/* máquina: el pie en una línea y la máquina cabe entera */
+.mq .gfoot{flex-wrap:nowrap}
+.mq .gfoot button{white-space:nowrap;padding:8px 16px;font-size:19px}
+.mqCuerpo{grid-template-rows:minmax(0,1fr)}
+.mqIzq{min-height:0;overflow:hidden;display:flex;justify-content:center}
+#m3{height:100%;display:flex;justify-content:center;align-items:center}
+#m3 canvas{height:100%!important;width:auto!important;max-width:100%;aspect-ratio:1;object-fit:contain}
+#fN button[data-q]{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,120,180,.55);background:rgba(20,10,24,.8);color:#ffb3d4;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 0 10px -2px rgba(255,80,160,.5)}
+#fN button[data-q]:hover{background:rgba(255,80,160,.25)}
+#fN input{background:rgba(12,8,18,.85);color:#fff0f6;font-family:"Tilt Neon",sans-serif;box-shadow:0 0 12px -4px currentColor}
+#panel:has(.menu){overflow-x:hidden}.menu{max-width:100%;box-sizing:border-box}
+#panel:has(> .nap){display:flex;flex-direction:column;justify-content:center;align-items:center}#panel > .nap{margin:auto}
+#card .cKick{display:block;font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,200,230,.62);margin-bottom:10px}
+#card .cRaya{display:block;width:180px;height:2px;margin:18px auto 0;background:linear-gradient(90deg,transparent,#ff4f9a,transparent);box-shadow:0 0 12px #ff4f9a;animation:cRaya 1.4s ease-out both}
+@keyframes cRaya{from{width:0;opacity:0}to{width:180px;opacity:1}}
