@@ -337,7 +337,7 @@ function save(pc){
 EM.save=save;
 function huella(x){return x.t+'|'+(x.who||'')+'|'+(x.text||x.arg||'')}
 /* partidas guardadas antes del 27-dic: cómo se corrieron las líneas de cada capítulo */
-const CORRE={"0": [[0, 0], [20, 1], [27, 3], [34, 4], [35, 5], [45, 6]]};
+const CORRE={"0": [[0, 0], [20, 1], [27, 3], [34, 4], [35, 5], [45, 6]], "2": [[0, 0], [83, 1], [85, 2]]};
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)ubica(d);return d}catch(e){return null}}
 function ubica(d){const c=CAPS[d.cap];if(!c){d.cap=0;d.pc=0;d.aviso='Tu partida guardada era de una versión anterior. Retomas desde el prólogo.';return}
   const cmds=c.p.cmds;let pc=d.pc||0;

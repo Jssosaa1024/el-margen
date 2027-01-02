@@ -236,7 +236,7 @@ GAMES.rifa=function(el,args){return new Promise(fin=>{
     let txt;
     if(vendido)txt=`${justa?(redo?'En la segunda sacada sale el':'Sale el'):'La lotería termina en'} ${cifra}. Lo tiene ${esc(vendidos[g].replace(/\s*\(.*\)$/,''))}. Se lleva ${el2}. Recogí ${fmt(rec)} y ${el2} costó ${fmt(pv)}: ${neto>=0?`quedan ${fmt(neto)} limpios`:`faltan ${fmt(-neto)} para cubrirlo`}.`;
     else txt=`${justa?'Sale el':'La lotería termina en'} ${cifra}, y ese número nadie lo compró. Nadie se lleva ${el2}: se queda con mi padrino, como él dijo. Recogí ${fmt(rec)}, y ${el2} vuelve a su cuarto para la próxima rifa.`;
-    $('#fQuien').innerHTML=txt;$('#fQuien').classList.add('rfFin');
+    $('#fQuien').innerHTML='';$('#fIzq').insertAdjacentHTML('beforeend',`<div id="fFin" class="rfFin">${txt}</div>`);
     await wait(700);
     $('#fGo').disabled=false;$('#fGo').textContent='Seguir';$('#fGo').onclick=()=>{if(bg0.bg)EM.setBg(bg0.bg,bg0.arg);fin()};
   }

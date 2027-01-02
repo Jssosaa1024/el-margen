@@ -110,8 +110,10 @@ n: Se ríe y se va. La puerta queda abierta.
 @show rosa:cr:n fabiola:cl:s
 n: El 24 a las cinco llega doña Fabiola con una bolsa de tela para el mercado.
 n: Mi mamá saca el sobre. Cuenta los billetes despacio, uno por uno, sobre el mantel de hule.
+@img billetes
 rosa/d: Están nuevecitos.
 n: No dice nada más.
+@img
 @if mintioNubia -> n2m
 @goto n2f
 # n2m
