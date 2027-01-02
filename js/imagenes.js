@@ -112,7 +112,7 @@ A.fondoCodigo=fondoCodigo;
 function precarga(){
   const fs=new Set(['casa-noche','carro-noche','calle-noche']);Object.values(BG).forEach(v=>typeof v==='string'&&fs.add(v));
   const ps=['ramiro-cara'];Object.keys(POSE).forEach(k=>[...POSE[k]].forEach(c=>ps.push(k+'-'+c)));
-  const lista=[...[...fs].map(f=>'img/bg/'+f+'.webp'),...ps.map(p=>'img/pj/'+p+'.webp')];
+  const lista=[...[...fs].map(f=>'img/bg/'+f+'.webp'),...ps.filter(p=>!HAY[p]&&!/^(cajera|mesero|bigote)-/.test(p)).map(p=>'img/pj/'+p+'.webp')];
   let i=0;const sig=()=>{if(i>=lista.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(sig,30);im.src=lista[i++]};
   for(let k=0;k<3;k++)sig();
 }
