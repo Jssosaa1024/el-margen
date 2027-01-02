@@ -17,9 +17,9 @@ const LOTE2=['moto-tavo','cartulina-vende','premio-mercado','premio-tele','premi
  'cajera-n','mesero-n','bigote-n','portero-s','madretavo-d','julian-s','av-tavo','av-vale','av-mama','av-ramiro','av-lucia','av-jugada',
  'sim-siete','sim-diamante','sim-trebol','sim-estrella','gacha-dorso','gacha-comun','gacha-rara','gacha-epica','gacha-legendaria','cancha','tex-madera','tex-cuero'];
 const HAY={},IMG2={};
-const L2=n=>(window.EM&&EM.imgURL?EM.imgURL('img/lote2/'+n+'.webp'):'img/lote2/'+n+'.webp');
+const U2=p=>(window.__IMG&&window.__IMG[p])||p;const L2=n=>U2('img/lote2/'+n+'.webp');
 A.hay=n=>!!HAY[n];A.l2=L2;A.img2=n=>IMG2[n];
-(typeof fetch==='function'?fetch((window.EM&&EM.imgURL?EM.imgURL('img/lote2/lista.json'):'img/lote2/lista.json')):Promise.reject()).then(r=>r.ok?r.json():[]).catch(()=>[]).then(lista=>LOTE2.filter(n=>lista.includes(n)).forEach(n=>{const im=new Image();im.onload=()=>{HAY[n]=true;IMG2[n]=im;
+(typeof fetch==='function'?fetch(U2('img/lote2/lista.json')):Promise.reject()).then(r=>r.ok?r.json():[]).catch(()=>[]).then(lista=>LOTE2.filter(n=>lista.includes(n)).forEach(n=>{const im=new Image();im.onload=()=>{HAY[n]=true;IMG2[n]=im;
   const m=n.match(/^(portero|madretavo|julian)-(\w)$/);if(m&&POSE[m[1]]&&!POSE[m[1]].includes(m[2]))POSE[m[1]]+=m[2];
   const nu=n.match(/^(cajera|mesero|bigote)-n$/);if(nu)POSE[nu[1]]='n';};im.src=L2(n)}));
 
@@ -88,7 +88,7 @@ const MOTO=(x,y,s)=>{/* silueta a contraluz, como los personajes */
 const ENCIMA={
   calle:()=>aviso(799,100,'CASINO LUCERO',54,'#ff4f9a','titila',360,-5),
   pasillo:()=>{const [x,y]=P(1105,135);return aviso(x,y,'SALIDA',20,'#8affb0')},
-  calleNoche:a=>{if(!a)return '';const [x,y]=P(1350,500);if(HAY['cartulina-vende'])return `<g transform="rotate(-3 ${x} ${y})"><image href="${L2('cartulina-vende')}" x="${x-70}" y="${y-70}" width="140" height="140"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="26" fill="#1a1a1a">SE VENDE</text></g>`;return `<g transform="rotate(-3 ${x} ${y})"><rect x="${x-46}" y="${y-17}" width="92" height="34" fill="#ffe94a" opacity=".85"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="21" fill="#111">SE VENDE</text></g>`},
+  calleNoche:a=>{if(!a)return '';const [x,y]=P(1350,500);if(HAY['cartulina-vende']){const cx=x-122,cy=y+8;return `<g transform="rotate(-4 ${cx} ${cy})" opacity=".92"><image href="${L2('cartulina-vende')}" x="${cx-30}" y="${cy-28}" width="60" height="56"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="10" textLength="38" lengthAdjust="spacingAndGlyphs" fill="#1a1a1a">SE VENDE</text></g>`}return `<g transform="rotate(-3 ${x} ${y})"><rect x="${x-46}" y="${y-17}" width="92" height="34" fill="#ffe94a" opacity=".85"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="21" fill="#111">SE VENDE</text></g>`},
   tavo:a=>{if(!a)return '';const [x,y]=P(300,640);if(HAY['moto-tavo'])return `<image href="${L2('moto-tavo')}" x="${x-230}" y="${y-200}" width="460" height="307"/>`;return MOTO(x,y,1)}
 };
 const fondoCodigo={};
@@ -126,9 +126,9 @@ if(document.readyState==='complete')setTimeout(precarga,800);else addEventListen
 
 /* insertos pintados del lote 2, con el texto que pone el juego */
 (function(){const A=window.ARTE;if(!A||!A.I)return;
- const MAPA={sobre:['sobre-lleno','<text x="250" y="300" font-family="Caveat,cursive" font-size="44" fill="#1d2a6a" transform="rotate(-6 380 240)">Cadena. Diciembre.</text>'],
+ const MAPA={sobre:['sobre-lleno','<g transform="rotate(-6 300 270)" font-family="Caveat,cursive" font-weight="700" fill="#15245a" opacity=".9"><text x="258" y="246" font-size="34">Cadena.</text><text x="266" y="278" font-size="34">Diciembre.</text><path d="M266 286 q52 6 100 -4" stroke="#15245a" stroke-width="2.4" fill="none"/></g>'],
   sobreVacio:['sobre-vacio',''],manos:['manos',''],contacto:['contacto',''],billetes:['billetes',''],casco:['casco',''],monedaNatilla:['moneda-natilla',''],
-  cartel:['cartel','<text x="380" y="235" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="42" fill="#1a1a1a">SE VENDE</text><text x="380" y="280" text-anchor="middle" font-family="Caveat,cursive" font-size="32" fill="#1a1a1a">310 482 ••••</text>']};
+  cartel:['cartel','<g transform="rotate(-1.5 445 212)"><text x="445" y="205" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="42" fill="#1a1612">SE VENDE</text><text x="445" y="252" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="34" fill="#1a1612">310 482 ••••</text></g>']};
  Object.entries(MAPA).forEach(([k,[f,txt]])=>{const viejo=A.I[k];if(!viejo)return;A.I[k]=function(){if(!ARTE.hay(f))return viejo.apply(this,arguments);
-   return `<svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><image href="${ARTE.l2(f)}" x="0" y="-15" width="760" height="506.7" preserveAspectRatio="xMidYMid slice"/>${txt}</svg>`}});
+   return `<svg class="l2" viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><image href="${ARTE.l2(f)}" x="0" y="-15" width="760" height="506.7" preserveAspectRatio="xMidYMid slice"/>${txt}</svg>`}});
 })();

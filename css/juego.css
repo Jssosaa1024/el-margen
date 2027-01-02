@@ -693,3 +693,12 @@ button.grande{font:400 32px/1.1 "Tilt Neon",sans-serif;padding:16px 40px;--n:12p
 #card .cKick{display:block;font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,200,230,.62);margin-bottom:10px}
 #card .cRaya{display:block;width:180px;height:2px;margin:18px auto 0;background:linear-gradient(90deg,transparent,#ff4f9a,transparent);box-shadow:0 0 12px #ff4f9a;animation:cRaya 1.4s ease-out both}
 @keyframes cRaya{from{width:0;opacity:0}to{width:180px;opacity:1}}
+/* cancha pintada del lote 2: ambiente detrás del partido */
+.ctCancha.foto{position:relative;padding:6px 10px;border-radius:14px;isolation:isolate}
+.ctCancha.foto::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:14px;background:linear-gradient(90deg,rgba(6,4,10,.35),rgba(6,4,10,.82) 62%),var(--foto) center 40%/cover;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.ctCancha.foto svg rect[fill="#1d6a3a"]{fill-opacity:.86}
+#cut .ins svg.l2{filter:brightness(.95) saturate(.95)}
+.rfPremio .rfDib:has(.rfFoto){width:180px;height:130px;filter:none}.rfPremio .rfFoto{transform:scale(1.18)}
+.ddSumas button:has(.ddIco) small{display:none}.ddSumas .ddIco{width:40px;height:40px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.gbFrente[data-foto] > svg:first-child,.gbFrente[data-foto] > .star:first-child{display:none}.gbFrente[data-foto]{justify-content:flex-end!important}.gbDorso[style*="url"] > *{display:none}
+.ctCancha svg{width:340px!important;height:187px!important}.ctCancha{grid-template-columns:340px 1fr!important}
